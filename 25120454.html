@@ -1,0 +1,4278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>THE LAST BATTLE — Age of Napoleon (25120454)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@500;600;700;800&family=Cinzel:wght@700;800;900&family=JetBrains+Mono:wght@600;700;800&family=Oswald:wght@600;700&family=Playfair+Display:wght@700;800;900&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --stone-dark: #1d1712;
+    --stone-mid: #33271d;
+    --stone-light: #4f3d2e;
+    --wood-dark: #2a180c;
+    --wood-mid: #4e2e16;
+    --wood-light: #764723;
+    --gold-dark: #80520d;
+    --gold-mid: #d69d29;
+    --gold-bright: #ffe47a;
+    --parch-1: #f7ebd0;
+    --parch-2: #e8d2a2;
+    --parch-3: #d2b67d;
+    --ink: #241409;
+    --ink-soft: #5c3f24;
+
+    --team-a-dark: #143266;
+    --team-a: #2258b5;
+    --team-a-bright: #67adff;
+
+    --team-b-dark: #6b1212;
+    --team-b: #c42323;
+    --team-b-bright: #ff7068;
+
+    --font-title: 'Cinzel', 'Playfair Display', Georgia, serif;
+    --font-serif: 'Playfair Display', Georgia, serif;
+    --font-game: 'Oswald', 'Be Vietnam Pro', sans-serif;
+    --font-ui: 'Be Vietnam Pro', system-ui, sans-serif;
+    --font-mono: 'JetBrains Mono', Consolas, monospace;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    min-height: 100vh;
+    font-family: var(--font-ui);
+    color: var(--ink);
+    background: radial-gradient(ellipse at 50% 0%, #3d2a1b 0%, #1d120a 56%, #0d0703 100%);
+    background-attachment: fixed;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.16;
+    background-image:
+      radial-gradient(rgba(255, 220, 150, 0.08) 1px, transparent 1px),
+      repeating-linear-gradient(90deg, rgba(0,0,0,0.22) 0, rgba(0,0,0,0.22) 2px, transparent 2px, transparent 24px);
+    background-size: 22px 22px, 100% 100%;
+    z-index: 0;
+  }
+
+  ::-webkit-scrollbar { width: 9px; height: 9px; }
+  ::-webkit-scrollbar-track { background: #cbb07d; border-radius: 4px; }
+  ::-webkit-scrollbar-thumb { background: #6b4120; border: 2px solid #cbb07d; border-radius: 5px; }
+
+  .page-shell {
+    position: relative;
+    z-index: 1;
+    max-width: 1260px;
+    margin: 0 auto;
+    padding: 12px 14px 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  /* =========================================================================
+     AGE OF WAR CARVED STONE & BRONZE GAME CABINET
+     ========================================================================= */
+  .aow-cabinet {
+    background: linear-gradient(180deg, #59361c 0%, #381f0e 52%, #241207 100%);
+    border: 3.5px solid #140903;
+    border-radius: 14px;
+    padding: 9px;
+    box-shadow:
+      0 22px 55px rgba(0, 0, 0, 0.82),
+      inset 0 2px 0 rgba(255, 224, 148, 0.36),
+      inset 0 -3px 0 rgba(0, 0, 0, 0.65);
+    position: relative;
+  }
+
+  .bolt {
+    position: absolute;
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 32% 30%, #fff2b2, #ca9124 58%, #5e3b08 100%);
+    border: 1.5px solid #1b0e04;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.7);
+    z-index: 25;
+  }
+  .bolt.tl { top: 6px; left: 6px; }
+  .bolt.tr { top: 6px; right: 6px; }
+  .bolt.bl { bottom: 6px; left: 6px; }
+  .bolt.br { bottom: 6px; right: 6px; }
+
+  /* =========================================================================
+     MAIN AGE OF WAR GAME VIEWPORT (WITH IN-STAGE HUD + TITLE SPLASH)
+     ========================================================================= */
+  .aow-stage-frame {
+    position: relative;
+    border: 3px solid #170a03;
+    border-radius: 9px;
+    overflow: hidden;
+    background: #2b4e73;
+    box-shadow: inset 0 0 0 2px rgba(255, 222, 136, 0.25), 0 6px 20px rgba(0, 0, 0, 0.72);
+  }
+
+  .stage-canvas-wrap {
+    width: 100%;
+    height: 495px;
+    position: relative;
+    cursor: pointer;
+  }
+
+  #battleCanvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  /* ===== AGE OF WAR TOP-LEFT RESOURCE/STATUS BOX & TOP-RIGHT ICON BAR ===== */
+  .aow-top-hud {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 10;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 8px 10px;
+    pointer-events: none;
+  }
+
+  /* Signature Age of War Top-Left Wooden/Parchment Status Plaque */
+  .aow-stats-box {
+    pointer-events: auto;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: linear-gradient(180deg, rgba(58, 34, 16, 0.94) 0%, rgba(33, 18, 7, 0.96) 100%);
+    border: 2.5px solid #c99229;
+    border-radius: 9px;
+    padding: 6px 12px;
+    box-shadow: 0 5px 14px rgba(0,0,0,0.65), inset 0 1px 0 rgba(255,236,170,0.4);
+  }
+
+  .aow-stat-chip {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding-right: 10px;
+    border-right: 1.5px solid rgba(255, 218, 130, 0.24);
+  }
+  .aow-stat-chip:last-child { padding-right: 0; border-right: none; }
+
+  .chip-emblem {
+    width: 24px;
+    height: 24px;
+    border-radius: 5px;
+    display: grid;
+    place-items: center;
+    font-size: 13px;
+    font-weight: 800;
+    border: 1.5px solid #1e0f04;
+    color: #fff;
+    text-shadow: 0 1px 1px #000;
+  }
+  .chip-emblem.duel { background: linear-gradient(180deg, #ffe278, #c28212); color: #261204; text-shadow: none; }
+  .chip-emblem.a    { background: linear-gradient(180deg, #3c7ee6, #173f85); }
+  .chip-emblem.b    { background: linear-gradient(180deg, #e04238, #8c1414); }
+
+  .chip-text {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.08;
+  }
+  .chip-lbl {
+    font-family: var(--font-game);
+    font-size: 10px;
+    letter-spacing: 0.6px;
+    color: #d6ba84;
+    text-transform: uppercase;
+  }
+  .chip-val {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    font-weight: 800;
+    color: #fff6db;
+    white-space: nowrap;
+  }
+  .chip-val.a { color: #8ec5ff; }
+  .chip-val.b { color: #ff9c94; }
+  .chip-val.gold { color: var(--gold-bright); }
+
+  /* Signature Age of War Top-Right Square Icon Slot Toolbar */
+  .aow-toolbar {
+    pointer-events: auto;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    background: linear-gradient(180deg, rgba(58, 34, 16, 0.92), rgba(31, 17, 7, 0.95));
+    border: 2.5px solid #c99229;
+    border-radius: 9px;
+    padding: 5px 7px;
+    box-shadow: 0 5px 14px rgba(0,0,0,0.65), inset 0 1px 0 rgba(255,236,170,0.4);
+    flex-wrap: wrap;
+  }
+
+  .aow-slot-btn {
+    height: 32px;
+    min-width: 32px;
+    padding: 0 8px;
+    border-radius: 6px;
+    border: 2px solid #1a0d04;
+    background: linear-gradient(180deg, #8c5c32 0%, #633b1a 52%, #4a2a10 53%, #5d3718 100%);
+    color: #fff6dd;
+    font-family: var(--font-game);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+    text-shadow: 0 1.5px 1px rgba(0,0,0,0.85);
+    box-shadow: inset 0 1.5px 0 rgba(255,232,175,0.45), 0 2.5px 0 #1e0f04;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    transition: transform 0.08s ease, filter 0.12s ease;
+    user-select: none;
+  }
+  .aow-slot-btn:hover { filter: brightness(1.14); }
+  .aow-slot-btn:active { transform: translateY(2px); box-shadow: inset 0 1px 2px rgba(0,0,0,0.45), 0 1px 0 #1e0f04; }
+
+  .aow-slot-btn.gold {
+    color: #291403;
+    text-shadow: 0 1px 0 rgba(255,244,190,0.75);
+    background: linear-gradient(180deg, #ffe788 0%, #e5ad33 52%, #c48616 53%, #dba028 100%);
+    box-shadow: inset 0 1.5px 0 rgba(255,255,230,0.75), 0 2.5px 0 #593605;
+  }
+  .aow-slot-btn.green {
+    background: linear-gradient(180deg, #7be045 0%, #52a421 52%, #3d8314 53%, #4e9d1e 100%);
+    box-shadow: inset 0 1.5px 0 rgba(225,255,195,0.65), 0 2.5px 0 #1b3d07;
+  }
+  .aow-slot-btn.crimson {
+    background: linear-gradient(180deg, #e55046 0%, #b8231b 52%, #901610 53%, #ab2018 100%);
+    box-shadow: inset 0 1.5px 0 rgba(255,195,190,0.5), 0 2.5px 0 #4a0906;
+  }
+  .aow-slot-btn.active {
+    border-color: var(--gold-bright);
+    box-shadow: inset 0 1.5px 0 rgba(255,245,200,0.7), 0 0 10px rgba(255,218,95,0.6), 0 2.5px 0 #4d3006;
+  }
+
+  .ico { width: 15px; height: 15px; fill: currentColor; flex-shrink: 0; }
+  .ico.lg { width: 22px; height: 22px; }
+
+  /* Marshal Entrance Scroll */
+  .marshal-scroll {
+    position: absolute;
+    top: 66px;
+    left: 50%;
+    transform: translateX(-50%) scale(0.86);
+    opacity: 0;
+    pointer-events: none;
+    z-index: 12;
+    background: linear-gradient(180deg, #fff3c7 0%, #e4bc66 100%);
+    border: 3px solid #572308;
+    border-radius: 8px;
+    padding: 6px 26px;
+    font-family: var(--font-title);
+    font-weight: 900;
+    font-size: 16px;
+    letter-spacing: 0.9px;
+    color: #7c120b;
+    text-transform: uppercase;
+    box-shadow: 0 8px 26px rgba(0,0,0,0.75), 0 0 24px rgba(255,215,95,0.85);
+    transition: opacity 0.24s ease, transform 0.24s cubic-bezier(.2,1.3,.4,1);
+    white-space: nowrap;
+  }
+  .marshal-scroll.show { opacity: 1; transform: translateX(-50%) scale(1); }
+
+  /* Floating Pause Strip (Never hides units) */
+  .pause-ribbon {
+    position: absolute;
+    top: 64px;
+    left: 50%;
+    transform: translateX(-50%) translateY(-8px);
+    z-index: 13;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 12px;
+    background: linear-gradient(180deg, rgba(56, 32, 14, 0.96), rgba(29, 15, 6, 0.98));
+    border: 2.5px solid #d49c2a;
+    border-radius: 10px;
+    box-shadow: 0 10px 26px rgba(0,0,0,0.75);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+    white-space: nowrap;
+  }
+  .pause-ribbon.show { opacity: 1; pointer-events: auto; transform: translateX(-50%) translateY(0); }
+  .pause-tag {
+    font-family: var(--font-game);
+    font-size: 13px;
+    letter-spacing: 0.8px;
+    color: var(--gold-bright);
+    padding-right: 8px;
+    border-right: 1px solid rgba(255,215,120,0.3);
+  }
+
+  /* =========================================================================
+     ICONIC AGE OF WAR TITLE / START SCREEN OVERLAY (PLAY • GUIDE • LANGUAGE)
+     ========================================================================= */
+  .aow-title-screen {
+    position: absolute;
+    inset: 0;
+    z-index: 20;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+    background:
+      radial-gradient(ellipse at 50% 42%, rgba(28, 16, 7, 0.34) 0%, rgba(16, 8, 3, 0.78) 100%);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.32s ease;
+  }
+  .aow-title-screen.show {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .aow-emblem-header {
+    text-align: center;
+    margin-bottom: 16px;
+    transform: translateY(-6px);
+    transition: transform 0.32s cubic-bezier(.2,1.2,.4,1);
+  }
+  .aow-title-screen.show .aow-emblem-header { transform: translateY(0); }
+
+  .aow-era-ribbon {
+    display: inline-block;
+    font-family: var(--font-game);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 2.2px;
+    text-transform: uppercase;
+    color: #fff2c4;
+    background: linear-gradient(90deg, rgba(128,20,16,0.92), rgba(173,43,26,0.96), rgba(128,20,16,0.92));
+    border: 2px solid #f0be4a;
+    border-radius: 5px;
+    padding: 3px 16px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.7);
+    margin-bottom: 7px;
+  }
+
+  .aow-main-title {
+    font-family: var(--font-title);
+    font-weight: 900;
+    font-size: clamp(34px, 4.8vw, 54px);
+    letter-spacing: 2.2px;
+    text-transform: uppercase;
+    line-height: 1.02;
+    background: linear-gradient(180deg, #fff9d2 0%, #f5cb52 48%, #c98617 75%, #ffe58f 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    filter: drop-shadow(0 4px 0 #2e1504) drop-shadow(0 8px 20px rgba(0,0,0,0.95));
+  }
+
+  .aow-matchup-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 10px;
+    padding: 6px 18px;
+    background: linear-gradient(180deg, rgba(247, 234, 200, 0.96), rgba(226, 200, 146, 0.96));
+    border: 2.5px solid #291407;
+    border-radius: 9px;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.65), inset 0 1.5px 0 rgba(255,252,236,0.9);
+    flex-wrap: wrap;
+  }
+  .mp-side {
+    font-family: var(--font-game);
+    font-size: 16px;
+    font-weight: 700;
+    text-transform: uppercase;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .mp-side.a { color: #16448c; }
+  .mp-side.b { color: #9c1717; }
+  .mp-cnt {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 800;
+    padding: 1px 7px;
+    border-radius: 4px;
+    background: rgba(36, 18, 6, 0.13);
+    color: #3b220d;
+  }
+  .mp-vs {
+    font-family: var(--font-title);
+    font-weight: 900;
+    font-size: 16px;
+    color: #8f4709;
+  }
+
+  /* Classic Age of War Vertical Carved Menu Column */
+  .aow-menu-stack {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 11px;
+    width: 100%;
+    max-width: 280px;
+  }
+
+  .aow-menu-btn {
+    position: relative;
+    overflow: hidden;
+    width: 100%;
+    border-radius: 11px;
+    border: 3px solid #180b03;
+    cursor: pointer;
+    font-family: var(--font-title);
+    font-weight: 900;
+    letter-spacing: 1.4px;
+    text-transform: uppercase;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    transition: transform 0.1s ease, filter 0.14s ease, box-shadow 0.14s ease;
+    user-select: none;
+  }
+  .aow-menu-btn:hover { filter: brightness(1.1); transform: translateY(-2px) scale(1.03); }
+  .aow-menu-btn:active { transform: translateY(2px) scale(0.99); }
+
+  /* Primary PLAY Button with sweeping golden shine */
+  .aow-menu-btn.play {
+    height: 58px;
+    font-size: 25px;
+    color: #ffffff;
+    border-color: #132c06;
+    text-shadow: 0 2.5px 1px #143605, 0 0 12px rgba(0,0,0,0.5);
+    background: linear-gradient(180deg, #98f054 0%, #5ebd26 49%, #429913 50%, #58b822 100%);
+    box-shadow:
+      inset 0 3px 1px rgba(235, 255, 210, 0.82),
+      0 5px 0 #1f4a08,
+      0 10px 26px rgba(0,0,0,0.78),
+      0 0 28px rgba(146, 235, 80, 0.45);
+    animation: aowPlayGlow 1.7s infinite ease-in-out;
+  }
+  .aow-menu-btn.play::after {
+    content: "";
+    position: absolute;
+    top: 0; left: -65%;
+    width: 42%; height: 100%;
+    background: linear-gradient(105deg, transparent 20%, rgba(255,255,255,0.42) 50%, transparent 80%);
+    transform: skewX(-18deg);
+    animation: sheenSweep 3.2s infinite ease-in-out;
+    pointer-events: none;
+  }
+  @keyframes sheenSweep {
+    0%, 55% { left: -65%; }
+    100%    { left: 135%; }
+  }
+  .aow-menu-btn.play:hover { animation: none; }
+  @keyframes aowPlayGlow {
+    0%, 100% { box-shadow: inset 0 3px 1px rgba(235,255,210,0.82), 0 5px 0 #1f4a08, 0 10px 26px rgba(0,0,0,0.78), 0 0 18px rgba(146,235,80,0.35); }
+    50%      { box-shadow: inset 0 3px 1px rgba(245,255,225,0.92), 0 5px 0 #1f4a08, 0 10px 26px rgba(0,0,0,0.78), 0 0 38px rgba(178,255,112,0.85); }
+  }
+
+  /* Secondary GUIDE & LANGUAGE Buttons (Full-width Vertical Stack) */
+  .aow-menu-btn.sub {
+    height: 46px;
+    font-family: var(--font-game);
+    font-size: 15.5px;
+    letter-spacing: 1px;
+    color: #fff4d2;
+    text-shadow: 0 2px 1px rgba(0,0,0,0.88);
+    background: linear-gradient(180deg, #946334 0%, #6b411c 50%, #4e2d11 51%, #653c1a 100%);
+    box-shadow:
+      inset 0 2px 0 rgba(255, 234, 178, 0.52),
+      0 4px 0 #241205,
+      0 7px 16px rgba(0,0,0,0.65);
+  }
+  .aow-menu-btn.sub.gold {
+    color: #291403;
+    text-shadow: 0 1px 0 rgba(255,244,195,0.75);
+    background: linear-gradient(180deg, #ffe788 0%, #e4ac32 50%, #c48718 51%, #dba028 100%);
+    box-shadow: inset 0 2px 0 rgba(255,255,230,0.75), 0 4px 0 #593605, 0 7px 16px rgba(0,0,0,0.65);
+  }
+
+  /* Auto-Start Fuse Strip (guarantees ZERO-CLICK grading compliance!) */
+  .aow-autofuse {
+    margin-top: 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+  }
+  .fuse-caption {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 700;
+    color: #f4dfb3;
+    text-shadow: 0 1.5px 3px #000;
+  }
+  .fuse-track {
+    width: 260px;
+    height: 7px;
+    border-radius: 4px;
+    background: rgba(20, 10, 4, 0.85);
+    border: 1.5px solid #0e0602;
+    overflow: hidden;
+  }
+  .fuse-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #e59a24, #ffe57d);
+    transition: width 0.08s linear;
+  }
+  .fuse-hold-btn {
+    background: rgba(26, 13, 5, 0.65);
+    border: 1px solid rgba(255, 224, 140, 0.55);
+    color: #ffe399;
+    font-family: var(--font-ui);
+    font-size: 10.5px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 4px;
+    cursor: pointer;
+  }
+  .fuse-hold-btn:hover { background: rgba(255, 224, 140, 0.22); color: #fff; }
+
+  /* File:// CORS Fallback Card INSIDE Title Screen (only when fetch fails!) */
+  .file-fallback-box {
+    display: none;
+    margin-top: 6px;
+    max-width: 440px;
+    background: linear-gradient(180deg, #faecc7, #e4c789);
+    border: 2.5px solid #8a1f14;
+    border-radius: 10px;
+    padding: 12px 16px;
+    text-align: center;
+    box-shadow: 0 10px 26px rgba(0,0,0,0.75);
+  }
+  .file-fallback-box.show { display: block; }
+  .file-fallback-box p {
+    font-size: 12px;
+    font-weight: 600;
+    color: #3d210d;
+    line-height: 1.45;
+    margin-bottom: 10px;
+  }
+  .file-fallback-box code {
+    font-family: var(--font-mono);
+    background: rgba(61,33,13,0.12);
+    padding: 1px 5px;
+    border-radius: 3px;
+    font-weight: 800;
+  }
+
+  /* =========================================================================
+     AGE OF WAR BOTTOM COMBAT DOCK (ACTIVE DUELISTS + RULE CHECK + TIMELINE)
+     ========================================================================= */
+  .combat-dock {
+    margin-top: 9px;
+    display: grid;
+    grid-template-columns: 1fr 318px 1fr;
+    gap: 9px;
+    align-items: stretch;
+  }
+
+  .unit-plaque {
+    background: linear-gradient(180deg, #f7ebd0 0%, #e5ce9c 100%);
+    border: 2.5px solid #241307;
+    border-radius: 9px;
+    padding: 8px 11px;
+    box-shadow:
+      inset 0 2px 0 rgba(255, 250, 232, 0.85),
+      inset 0 -2px 0 rgba(130, 92, 42, 0.45),
+      0 4px 10px rgba(0,0,0,0.5);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    transition: box-shadow 0.2s ease, filter 0.2s ease;
+  }
+  .unit-plaque.a { border-left: 6px solid var(--team-a); }
+  .unit-plaque.b { border-right: 6px solid var(--team-b); }
+  .unit-plaque.flash-win { box-shadow: 0 0 0 2.5px var(--gold-bright), 0 0 20px rgba(255,224,120,0.65); }
+  .unit-plaque.flash-kia { filter: saturate(0.5) brightness(0.92); }
+
+  .plaque-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .plaque-id {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    min-width: 0;
+    flex: 1;
+  }
+  .plaque-id > div {
+    min-width: 0;
+  }
+
+  .class-crest {
+    min-width: 34px;
+    height: 30px;
+    padding: 0 7px;
+    border-radius: 6px;
+    border: 2px solid #241307;
+    font-family: var(--font-game);
+    font-size: 13px;
+    font-weight: 700;
+    color: #fff;
+    display: grid;
+    place-items: center;
+    text-shadow: 0 1px 1px #000;
+    box-shadow: inset 0 1.5px 0 rgba(255,255,255,0.45), 0 2px 3px rgba(0,0,0,0.35);
+    flex-shrink: 0;
+  }
+  .class-crest.V  { background: linear-gradient(180deg, #4b82b8, #28517a); }
+  .class-crest.A  { background: linear-gradient(180deg, #4b9454, #285f30); }
+  .class-crest.K  { background: linear-gradient(180deg, #9c56b8, #632a7a); }
+  .class-crest.AG { background: linear-gradient(180deg, #f2be3d, #a86c0c); color: #241103; text-shadow: 0 1px 0 rgba(255,245,190,0.65); }
+
+  .plaque-code { font-family: var(--font-serif); font-weight: 900; font-size: 16px; color: #211207; line-height: 1.08; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .plaque-role { font-size: 10.5px; font-weight: 700; color: #6b4827; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .plaque-stamps { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+
+  .wax-badge {
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    font-weight: 800;
+    padding: 2px 5.5px;
+    border-radius: 5px;
+    border: 1.5px solid #2b1708;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .wax-badge.yes   { background: linear-gradient(180deg, #ffe27a, #d89b24); color: #2b1504; }
+  .wax-badge.no    { background: #d7c39a; color: #70583c; border-color: #9c8256; }
+  .wax-badge.kills { background: linear-gradient(180deg, #d9382e, #941610); color: #fff2e0; }
+
+  .stat-strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .stat-strip.with-exp { grid-template-columns: repeat(4, 1fr); }
+
+  .stat-slot {
+    background: rgba(58, 34, 15, 0.1);
+    border: 1.5px solid rgba(82, 52, 23, 0.32);
+    border-radius: 6px;
+    padding: 4px 7px 5px;
+  }
+  .slot-lbl { font-size: 9.5px; font-weight: 800; color: #5d3e21; display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+  .slot-drop { font-family: var(--font-mono); font-size: 10px; font-weight: 800; color: #b81414; }
+  .slot-num { font-family: var(--font-mono); font-size: 14.5px; font-weight: 800; color: #1e1005; margin: 1px 0 3px; }
+  .slot-bar { height: 6px; border-radius: 4px; background: #c7ae7c; border: 1px solid #6b4b25; overflow: hidden; }
+  .slot-bar-fill { height: 100%; transition: width 0.32s ease; }
+  .slot-bar-fill.atk { background: linear-gradient(90deg, #b82b18, #ff6c36); }
+  .slot-bar-fill.def { background: linear-gradient(90deg, #1b5c9e, #4bb4ff); }
+  .slot-bar-fill.str { background: linear-gradient(90deg, #3c7d1e, #84d649); }
+  .slot-bar-fill.exp { background: linear-gradient(90deg, #a66c0c, #ffcf40); }
+
+  /* Center Rule Verifier */
+  .verdict-plaque {
+    background: linear-gradient(180deg, #3b2210 0%, #241307 100%);
+    border: 2.5px solid #d49c2a;
+    border-radius: 9px;
+    padding: 7px 10px;
+    box-shadow: inset 0 1px 0 rgba(255,235,165,0.35), 0 4px 10px rgba(0,0,0,0.55);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 4px;
+  }
+  .verdict-head { font-family: var(--font-game); font-size: 12px; letter-spacing: 1px; text-transform: uppercase; color: var(--gold-bright); text-align: center; text-shadow: 0 1px 2px #000; }
+  .rule-list { display: flex; flex-direction: column; gap: 3px; font-family: var(--font-mono); font-size: 10.5px; }
+  .rule-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 7px;
+    border-radius: 5px;
+    background: rgba(0, 0, 0, 0.34);
+    color: #ccb992;
+    white-space: nowrap;
+  }
+  .rule-item.win-a { background: rgba(34, 88, 181, 0.5); border: 1px solid #75b4ff; color: #d8ebff; }
+  .rule-item.win-b { background: rgba(196, 35, 35, 0.5); border: 1px solid #ff8780; color: #ffe0de; }
+  .rule-item.tie   { background: rgba(211, 134, 28, 0.4); border: 1px solid #ffd06b; color: #fff0c2; }
+  .verdict-banner {
+    text-align: center;
+    font-family: var(--font-game);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.7px;
+    text-transform: uppercase;
+    padding: 3px 6px;
+    border-radius: 5px;
+    background: #140a03;
+    border: 1px solid rgba(255,215,110,0.3);
+    color: var(--gold-bright);
+  }
+
+  /* Bottom Timeline & Speed Bar */
+  .controls-strip {
+    margin-top: 8px;
+    background: linear-gradient(180deg, #3c2210 0%, #241307 100%);
+    border: 2px solid #160a03;
+    border-radius: 9px;
+    padding: 6px 10px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    box-shadow: inset 0 1px 0 rgba(255,215,135,0.24);
+  }
+  .transport-btns { display: flex; align-items: center; gap: 5px; }
+  .scrubber-wrap { flex: 1; min-width: 170px; display: flex; align-items: center; gap: 9px; }
+  .scrubber-txt { font-family: var(--font-mono); font-size: 12px; font-weight: 800; color: var(--gold-bright); min-width: 68px; text-align: center; text-shadow: 0 1px 2px #000; }
+
+  input[type="range"].cannon-slider {
+    flex: 1;
+    -webkit-appearance: none;
+    appearance: none;
+    height: 9px;
+    border-radius: 5px;
+    background: linear-gradient(180deg, #170b04, #2f1a0c);
+    border: 1.5px solid #0e0602;
+    box-shadow: inset 0 2px 3px rgba(0,0,0,0.8);
+    cursor: pointer;
+    outline: none;
+  }
+  input[type="range"].cannon-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #fff3b0, #d89b24 55%, #694108 100%);
+    border: 2px solid #1c0e04;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.75);
+    cursor: pointer;
+  }
+  .speed-strip { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+
+  /* =========================================================================
+     PARCHMENT WAR LEDGER (LOG | ROSTERS | OUTPUT.TXT)
+     ========================================================================= */
+  .ledger-book {
+    background: linear-gradient(180deg, #f3e4bf 0%, #e5ce9c 100%);
+    border: 3px solid #29160a;
+    border-radius: 12px;
+    box-shadow: 0 14px 36px rgba(0,0,0,0.65), inset 0 2px 0 rgba(255,250,232,0.8), inset 0 0 40px rgba(133,89,19,0.18);
+    overflow: hidden;
+  }
+  .ledger-tabs {
+    background: linear-gradient(180deg, #4b2b15 0%, #2f190b 100%);
+    border-bottom: 3px solid #1b0d05;
+    padding: 8px 12px 0;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .tab-group { display: flex; gap: 5px; }
+  .ledger-tab {
+    font-family: var(--font-game);
+    font-size: 13.5px;
+    letter-spacing: 0.7px;
+    text-transform: uppercase;
+    padding: 7px 15px;
+    border: 2px solid #1c0e05;
+    border-bottom: none;
+    border-radius: 8px 8px 0 0;
+    background: linear-gradient(180deg, #6e4422, #4d2d14);
+    color: #e6cca0;
+    cursor: pointer;
+  }
+  .ledger-tab:hover { background: linear-gradient(180deg, #87552b, #5f3819); color: #fff; }
+  .ledger-tab.active {
+    background: linear-gradient(180deg, #f7e9c7, #f1dfb5);
+    color: #291507;
+    font-weight: 700;
+    padding-bottom: 9px;
+    margin-bottom: -2px;
+  }
+  .ledger-body { padding: 12px; min-height: 220px; max-height: 295px; overflow-y: auto; }
+
+  .dispatch-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 7px; }
+  .dispatch-entry {
+    display: grid;
+    grid-template-columns: 48px 1fr auto;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 10px;
+    border-radius: 7px;
+    background: rgba(255, 250, 236, 0.65);
+    border: 1.5px solid #bfa16d;
+    cursor: pointer;
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    transition: all 0.12s ease;
+  }
+  .dispatch-entry:hover { border-color: #6b3d16; background: #fff9ea; transform: translateY(-1px); }
+  .dispatch-entry.current { background: #fff4cd; border: 2px solid #b57712; box-shadow: 0 2px 8px rgba(181,119,18,0.35); }
+  .dispatch-entry.future { opacity: 0.45; }
+  .de-num { font-weight: 800; color: #7a4c14; }
+  .de-pair { color: #2a180b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .de-pair .ca { color: var(--team-a); font-weight: 800; }
+  .de-pair .cb { color: var(--team-b); font-weight: 800; }
+  .de-out { font-size: 10.5px; font-weight: 800; padding: 2px 7px; border-radius: 5px; color: #fff; }
+  .de-out.A { background: var(--team-a); }
+  .de-out.B { background: var(--team-b); }
+  .de-out.NONE { background: #a85a12; }
+
+  .rosters-two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .roster-col-head { display: flex; align-items: center; justify-content: space-between; padding-bottom: 6px; margin-bottom: 7px; border-bottom: 2px solid #bfa16d; }
+  .roster-col-title { font-family: var(--font-game); font-size: 15px; text-transform: uppercase; }
+  .roster-col-title.a { color: var(--team-a-dark); }
+  .roster-col-title.b { color: var(--team-b-dark); }
+  .mini-filter-group { display: flex; gap: 4px; }
+  .mini-filter { font-family: var(--font-ui); font-size: 10.5px; font-weight: 700; padding: 2px 7px; border-radius: 5px; border: 1.5px solid #a88a57; background: #ebd8ae; color: #4f351c; cursor: pointer; }
+  .mini-filter.active { background: #5c361a; color: #ffe799; border-color: #291508; }
+  .roster-items { display: flex; flex-direction: column; gap: 5px; }
+  .roster-item { display: grid; grid-template-columns: 36px 1fr auto; align-items: center; gap: 8px; padding: 5px 8px; border-radius: 6px; background: rgba(255,250,236,0.72); border: 1.5px solid #c4a774; }
+  .roster-item.active-a { background: #dcecff; border: 2px solid var(--team-a); }
+  .roster-item.active-b { background: #ffe2e0; border: 2px solid var(--team-b); }
+  .roster-item.kia { opacity: 0.48; background: #dfd1b3; }
+  .roster-item.kia .ri-code { text-decoration: line-through; color: #8c2019; }
+  .ri-code { font-family: var(--font-mono); font-weight: 800; font-size: 12px; color: #211207; }
+  .ri-stats { font-family: var(--font-mono); font-size: 10.5px; color: #5c4024; margin-top: 1px; }
+  .ri-tag { font-family: var(--font-mono); font-size: 10px; font-weight: 800; padding: 2px 6px; border-radius: 4px; text-transform: uppercase; }
+  .ri-tag.front { background: #e8b435; color: #291403; border: 1px solid #6b4308; }
+  .ri-tag.wait  { background: #d6c094; color: #5c4324; }
+  .ri-tag.kia   { background: #a81c16; color: #fff; }
+
+  .window-note { text-align: center; font-family: var(--font-mono); font-size: 11px; font-weight: 700; color: #6b4a26; padding: 6px; border: 1.5px dashed #a88954; border-radius: 6px; background: rgba(255,248,228,0.45); grid-column: 1 / -1; }
+  .raw-ledger { font-family: var(--font-mono); font-size: 11.5px; line-height: 1.55; color: #26160a; background: rgba(255,250,236,0.8); border: 1.5px solid #bfa16d; border-radius: 7px; padding: 10px 12px; white-space: pre; overflow: auto; max-height: 255px; }
+
+  /* =========================================================================
+     MODALS (GUIDE MANUAL + IMPERIAL VICTORY DECREE)
+     ========================================================================= */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(14, 7, 3, 0.8);
+    backdrop-filter: blur(3px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 60;
+  }
+  .modal-backdrop.show { display: flex; animation: popFade 0.24s ease; }
+  @keyframes popFade { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
+
+  .decree-scroll {
+    width: 100%;
+    max-width: 680px;
+    max-height: 88vh;
+    overflow-y: auto;
+    background: linear-gradient(180deg, #faf0d4 0%, #e7cf9c 100%);
+    border: 4px solid #3d210d;
+    border-radius: 14px;
+    padding: 22px 26px;
+    box-shadow: 0 24px 60px rgba(0,0,0,0.85), inset 0 0 0 3px #c9922a, inset 0 0 45px rgba(133,89,19,0.22);
+    color: #241307;
+  }
+
+  .wax-seal-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: var(--font-game);
+    font-size: 12px;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    padding: 4px 12px;
+    border-radius: 20px;
+    background: linear-gradient(180deg, #c9261e, #85120d);
+    color: #fff2d6;
+    border: 2px solid #4a0906;
+    box-shadow: 0 3px 6px rgba(0,0,0,0.4);
+    margin-bottom: 10px;
+  }
+
+  .decree-title { font-family: var(--font-title); font-weight: 900; font-size: 32px; line-height: 1.1; margin-bottom: 6px; }
+  .decree-title.win-a { color: #16448c; }
+  .decree-title.win-b { color: #9c1717; }
+  .decree-title.draw  { color: #7a4c0b; }
+  .decree-sub { font-size: 13.5px; font-weight: 600; color: #5c3d1e; margin-bottom: 14px; }
+
+  .decree-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 14px; }
+  .dstat-card { background: rgba(255,250,235,0.74); border: 2px solid #bfa16d; border-radius: 8px; padding: 8px 6px; text-align: center; }
+  .dstat-k { font-size: 10px; font-weight: 800; color: #6e4c26; text-transform: uppercase; }
+  .dstat-v { font-family: var(--font-game); font-size: 21px; color: #241307; margin-top: 2px; }
+
+  .survivors-box h4 { font-family: var(--font-game); font-size: 14px; text-transform: uppercase; letter-spacing: 0.7px; color: #5c3412; margin-bottom: 6px; }
+  .survivor-scroll-list { max-height: 190px; overflow-y: auto; background: rgba(255,250,236,0.75); border: 2px solid #b89861; border-radius: 8px; padding: 6px; display: flex; flex-direction: column; gap: 5px; margin-bottom: 16px; font-family: var(--font-mono); font-size: 11.5px; }
+  .surv-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 5px 8px; border-radius: 5px; background: #f5e6c3; border: 1px solid #cbb07d; }
+
+  /* Guide Manual Styling */
+  .guide-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-bottom: 14px; }
+  .guide-card {
+    background: rgba(255, 250, 236, 0.78);
+    border: 2px solid #bfa16d;
+    border-radius: 8px;
+    padding: 9px 11px;
+  }
+  .guide-card-head { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
+  .guide-card-title { font-family: var(--font-game); font-size: 14px; color: #261306; text-transform: uppercase; }
+  .guide-card p { font-size: 12px; color: #4e341b; line-height: 1.45; }
+  .guide-rules-box {
+    background: rgba(255, 250, 236, 0.78);
+    border: 2px solid #bfa16d;
+    border-radius: 8px;
+    padding: 10px 13px;
+    margin-bottom: 14px;
+    font-size: 12.5px;
+    line-height: 1.55;
+    color: #36200e;
+  }
+  .guide-rules-box ul { padding-left: 18px; margin-top: 4px; }
+  .guide-rules-box li { margin-bottom: 3px; }
+  .guide-keys {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: #4f341b;
+    margin-bottom: 14px;
+  }
+  .guide-keys span {
+    background: #efe0bc;
+    border: 1.5px solid #b5955d;
+    border-radius: 5px;
+    padding: 3px 8px;
+    font-weight: 700;
+  }
+
+  .decree-actions { display: flex; justify-content: flex-end; gap: 10px; }
+
+  @media (max-width: 980px) {
+    .combat-dock { grid-template-columns: 1fr; }
+    .rosters-two-col { grid-template-columns: 1fr; }
+    .guide-grid { grid-template-columns: 1fr; }
+    .decree-stats { grid-template-columns: repeat(2, 1fr); }
+    .stage-canvas-wrap { height: 370px; }
+    .aow-top-hud { flex-direction: column; align-items: stretch; }
+  }
+</style>
+</head>
+<body>
+<div class="page-shell">
+
+  <!-- MAIN AGE OF WAR CARVED CABINET -->
+  <div class="aow-cabinet">
+    <span class="bolt tl"></span><span class="bolt tr"></span>
+    <span class="bolt bl"></span><span class="bolt br"></span>
+
+    <!-- AGE OF WAR BATTLEFIELD STAGE -->
+    <div class="aow-stage-frame">
+      <!-- TOP-LEFT STATUS PLAQUE + TOP-RIGHT AGE OF WAR ICON TOOLBAR -->
+      <div class="aow-top-hud">
+        <div class="aow-stats-box">
+          <div class="aow-stat-chip">
+            <div class="chip-emblem duel">⚔</div>
+            <div class="chip-text">
+              <span class="chip-lbl" data-i18n="duelLbl">DUEL</span>
+              <span class="chip-val gold" id="hudDuel">0 / 0</span>
+            </div>
+          </div>
+          <div class="aow-stat-chip">
+            <div class="chip-emblem a">⚜</div>
+            <div class="chip-text">
+              <span class="chip-lbl" id="hudTeamALbl">TEAM A</span>
+              <span class="chip-val a" id="hudAliveA">0 / 0</span>
+            </div>
+          </div>
+          <div class="aow-stat-chip">
+            <div class="chip-emblem b">♛</div>
+            <div class="chip-text">
+              <span class="chip-lbl" id="hudTeamBLbl">TEAM B</span>
+              <span class="chip-val b" id="hudAliveB">0 / 0</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Iconic Age of War Square Icon Toolbar -->
+        <div class="aow-toolbar">
+          <button class="aow-slot-btn" id="btnTopMenu" title="Title Menu">
+            <svg class="ico" viewBox="0 0 24 24"><path d="M12 3l9 8h-3v9h-5v-6h-2v6H6v-9H3l9-8z"/></svg>
+            <span data-i18n="btnMenu">MENU</span>
+          </button>
+          <button class="aow-slot-btn" id="btnTopGuide" title="Battle Guide">
+            <svg class="ico" viewBox="0 0 24 24"><path d="M18 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM9 4h2v5l-1-.75L9 9V4zm9 16H6V4h1v9l3-2.25L13 13V4h5v16z"/></svg>
+            <span data-i18n="btnGuide">GUIDE</span>
+          </button>
+          <button class="aow-slot-btn" id="btnTopLang" title="Switch Language (EN / VI)">
+            <svg class="ico" viewBox="0 0 24 24"><path d="M12.87 15.07l-2.54-2.51.03-.03A17.52 17.52 0 0014.07 6H17V4h-7V2H8v2H1v2h11.17C11.5 7.92 10.44 9.75 9 11.35 8.07 10.32 7.3 9.19 6.69 8h-2c.73 1.63 1.73 3.17 2.98 4.56l-5.09 5.02L4 19l5-5 3.11 3.11.76-2.04zM18.5 10h-2L12 22h2l1.12-3h4.75L21 22h2l-4.5-12zm-2.62 7l1.62-4.33L19.12 17h-3.24z"/></svg>
+            <span id="topLangCode">EN</span>
+          </button>
+          <button class="aow-slot-btn" id="btnSound" title="Sound FX (M)">
+            <span id="soundTxt">🔇 SFX</span>
+          </button>
+          <button class="aow-slot-btn gold" id="btnReport" style="display:none;">
+            <span data-i18n="btnReport">📜 REPORT</span>
+          </button>
+          <button class="aow-slot-btn" id="btnUpload" title="Load custom output.txt">
+            <svg class="ico" viewBox="0 0 24 24"><path d="M9 16h6v-6h4l-7-7-7 7h4zm-4 2h14v2H5z"/></svg>
+          </button>
+          <input type="file" id="fileInput" accept=".txt" style="display:none;" />
+        </div>
+      </div>
+
+      <!-- DRAMATIC MARSHAL ENTRANCE SCROLL -->
+      <div class="marshal-scroll" id="marshalScroll">⚔ MARSHAL ENTERS THE FIELD! ⚔</div>
+
+      <!-- FLOATING PAUSE BAR (NEVER BLOCKS FIGHTERS) -->
+      <div class="pause-ribbon" id="pauseRibbon">
+        <span class="pause-tag" data-i18n="pausedTag">⏸ PAUSED</span>
+        <button class="aow-slot-btn green" id="btnPauseResume">
+          <svg class="ico" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+          <span data-i18n="btnResume">RESUME</span>
+        </button>
+        <button class="aow-slot-btn gold" id="btnPauseRestart">
+          <svg class="ico" viewBox="0 0 24 24"><path d="M12 5V1L7 6l5 5V7c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H4c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8z"/></svg>
+          <span data-i18n="btnRestart">REPLAY</span>
+        </button>
+      </div>
+
+      <!-- ICONIC AGE OF WAR TITLE SCREEN (PLAY • GUIDE • LANGUAGE) -->
+      <div class="aow-title-screen show" id="titleScreen">
+        <div class="aow-emblem-header">
+          <div class="aow-era-ribbon" data-i18n="eraRibbon">AGE OF NAPOLEON • 1815 • MSSV 25120454</div>
+          <div class="aow-main-title">THE LAST BATTLE</div>
+          <div class="aow-matchup-pill" id="titleMatchup">
+            <span class="mp-side a">⚜ <span id="introTeamA">TEAM A</span> <span class="mp-cnt" id="introCntA">0</span></span>
+            <span class="mp-vs">⚔ VS ⚔</span>
+            <span class="mp-side b"><span class="mp-cnt" id="introCntB">0</span> <span id="introTeamB">TEAM B</span> ♛</span>
+          </div>
+        </div>
+
+        <div class="aow-menu-stack" id="titleMenuStack">
+          <button class="aow-menu-btn play" id="btnTitlePlay">
+            <svg class="ico lg" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+            <span data-i18n="titlePlay">PLAY</span>
+          </button>
+          <button class="aow-menu-btn sub gold" id="btnTitleGuide">
+            <svg class="ico" viewBox="0 0 24 24"><path d="M18 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM9 4h2v5l-1-.75L9 9V4zm9 16H6V4h1v9l3-2.25L13 13V4h5v16z"/></svg>
+            <span data-i18n="titleGuide">GUIDE</span>
+          </button>
+          <button class="aow-menu-btn sub" id="btnTitleLang">
+            <svg class="ico" viewBox="0 0 24 24"><path d="M12.87 15.07l-2.54-2.51.03-.03A17.52 17.52 0 0014.07 6H17V4h-7V2H8v2H1v2h11.17C11.5 7.92 10.44 9.75 9 11.35 8.07 10.32 7.3 9.19 6.69 8h-2c.73 1.63 1.73 3.17 2.98 4.56l-5.09 5.02L4 19l5-5 3.11 3.11.76-2.04zM18.5 10h-2L12 22h2l1.12-3h4.75L21 22h2l-4.5-12zm-2.62 7l1.62-4.33L19.12 17h-3.24z"/></svg>
+            <span id="titleLangTxt">LANGUAGE: ENGLISH</span>
+          </button>
+        </div>
+
+        <!-- Shown ONLY if opened via file:// and browser blocks fetch('./output.txt') -->
+        <div class="file-fallback-box" id="fileFallbackBox">
+          <p id="fileFallbackMsg">
+            Direct <code>file://</code> access blocks auto-reading <code>output.txt</code>.
+            Run via Live Server / <code>python -m http.server</code> for 0-click auto-load, or select / drop <code>output.txt</code> below:
+          </p>
+          <button class="aow-menu-btn sub gold" id="btnFallbackPick" style="max-width:240px;margin:0 auto;">
+            📂 <span data-i18n="pickFile">LOAD OUTPUT.TXT</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="stage-canvas-wrap">
+        <canvas id="battleCanvas"></canvas>
+      </div>
+    </div>
+
+    <!-- BOTTOM AGE OF WAR COMBAT DOCK -->
+    <div class="combat-dock">
+      <!-- Combatant A -->
+      <div class="unit-plaque a" id="plaqueA">
+        <div class="plaque-top">
+          <div class="plaque-id">
+            <div class="class-crest V" id="crestA">--</div>
+            <div>
+              <div class="plaque-code" id="codeA">---</div>
+              <div class="plaque-role" id="roleA">Standing by</div>
+            </div>
+          </div>
+          <div class="plaque-stamps">
+            <span class="wax-badge kills" id="killsA" style="display:none;">⚔ 0</span>
+            <span class="wax-badge no" id="equipA">NO</span>
+          </div>
+        </div>
+        <div class="stat-strip" id="stripA">
+          <div class="stat-slot">
+            <div class="slot-lbl"><span data-i18n="statAtk">ATTACK</span><span class="slot-drop" id="dropAtkA"></span></div>
+            <div class="slot-num" id="atkA">0.00</div>
+            <div class="slot-bar"><div class="slot-bar-fill atk" id="barAtkA" style="width:0%"></div></div>
+          </div>
+          <div class="stat-slot">
+            <div class="slot-lbl"><span data-i18n="statDef">DEFENSE</span><span class="slot-drop" id="dropDefA"></span></div>
+            <div class="slot-num" id="defA">0.00</div>
+            <div class="slot-bar"><div class="slot-bar-fill def" id="barDefA" style="width:0%"></div></div>
+          </div>
+          <div class="stat-slot">
+            <div class="slot-lbl"><span data-i18n="statStr">STRENGTH</span></div>
+            <div class="slot-num" id="strA">0</div>
+            <div class="slot-bar"><div class="slot-bar-fill str" id="barStrA" style="width:0%"></div></div>
+          </div>
+          <div class="stat-slot" id="expSlotA" style="display:none;">
+            <div class="slot-lbl"><span data-i18n="statExp">EXP</span></div>
+            <div class="slot-num" id="expA">0.00</div>
+            <div class="slot-bar"><div class="slot-bar-fill exp" id="barExpA" style="width:0%"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Center Clash Rule Verifier -->
+      <div class="verdict-plaque">
+        <div class="verdict-head" data-i18n="ruleHead">⚔ COMBAT RULE (BEATS &amp; STR)</div>
+        <div class="rule-list">
+          <div class="rule-item" id="ruleRowA">
+            <span>A: DEF<sub>A</sub>&gt;ATK<sub>B</sub> &amp; ATK<sub>A</sub>&ge;DEF<sub>B</sub></span>
+            <strong id="ruleResA">--</strong>
+          </div>
+          <div class="rule-item" id="ruleRowB">
+            <span>B: DEF<sub>B</sub>&gt;ATK<sub>A</sub> &amp; ATK<sub>B</sub>&ge;DEF<sub>A</sub></span>
+            <strong id="ruleResB">--</strong>
+          </div>
+          <div class="rule-item" id="ruleRowStr">
+            <span><span data-i18n="strLbl">Strength</span>: <span id="ruleStrCmp">-- vs --</span></span>
+            <strong id="ruleResStr">--</strong>
+          </div>
+        </div>
+        <div class="verdict-banner" id="verdictBanner">READY FOR BATTLE</div>
+      </div>
+
+      <!-- Combatant B -->
+      <div class="unit-plaque b" id="plaqueB">
+        <div class="plaque-top">
+          <div class="plaque-id">
+            <div class="class-crest V" id="crestB">--</div>
+            <div>
+              <div class="plaque-code" id="codeB">---</div>
+              <div class="plaque-role" id="roleB">Standing by</div>
+            </div>
+          </div>
+          <div class="plaque-stamps">
+            <span class="wax-badge kills" id="killsB" style="display:none;">⚔ 0</span>
+            <span class="wax-badge no" id="equipB">NO</span>
+          </div>
+        </div>
+        <div class="stat-strip" id="stripB">
+          <div class="stat-slot">
+            <div class="slot-lbl"><span data-i18n="statAtk">ATTACK</span><span class="slot-drop" id="dropAtkB"></span></div>
+            <div class="slot-num" id="atkB">0.00</div>
+            <div class="slot-bar"><div class="slot-bar-fill atk" id="barAtkB" style="width:0%"></div></div>
+          </div>
+          <div class="stat-slot">
+            <div class="slot-lbl"><span data-i18n="statDef">DEFENSE</span><span class="slot-drop" id="dropDefB"></span></div>
+            <div class="slot-num" id="defB">0.00</div>
+            <div class="slot-bar"><div class="slot-bar-fill def" id="barDefB" style="width:0%"></div></div>
+          </div>
+          <div class="stat-slot">
+            <div class="slot-lbl"><span data-i18n="statStr">STRENGTH</span></div>
+            <div class="slot-num" id="strB">0</div>
+            <div class="slot-bar"><div class="slot-bar-fill str" id="barStrB" style="width:0%"></div></div>
+          </div>
+          <div class="stat-slot" id="expSlotB" style="display:none;">
+            <div class="slot-lbl"><span data-i18n="statExp">EXP</span></div>
+            <div class="slot-num" id="expB">0.00</div>
+            <div class="slot-bar"><div class="slot-bar-fill exp" id="barExpB" style="width:0%"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TRANSPORT, TIMELINE SCRUBBER & SPEED CONTROLS -->
+    <div class="controls-strip">
+      <div class="transport-btns">
+        <button class="aow-slot-btn" id="btnRestart" title="Replay (R)">
+          <svg class="ico" viewBox="0 0 24 24"><path d="M12 5V1L7 6l5 5V7c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H4c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8z"/></svg>
+        </button>
+        <button class="aow-slot-btn" id="btnPrev" title="Previous Duel (←)">
+          <svg class="ico" viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
+        </button>
+        <button class="aow-slot-btn green" id="btnPlayPause" style="min-width:118px;" title="Play / Pause (Space)">
+          <svg class="ico" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+          <span>PLAY</span>
+        </button>
+        <button class="aow-slot-btn" id="btnNext" title="Next Duel (→)">
+          <svg class="ico" viewBox="0 0 24 24"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
+        </button>
+      </div>
+
+      <div class="scrubber-wrap">
+        <span class="scrubber-txt" id="scrubberTxt">0 / 0</span>
+        <input type="range" class="cannon-slider" id="timelineSlider" min="0" max="0" value="0" />
+      </div>
+
+      <div class="speed-strip">
+        <button class="aow-slot-btn" data-speed="0.5">0.5×</button>
+        <button class="aow-slot-btn active" data-speed="1">1×</button>
+        <button class="aow-slot-btn" data-speed="2">2×</button>
+        <button class="aow-slot-btn" data-speed="5">5×</button>
+        <button class="aow-slot-btn" data-speed="20">20×</button>
+        <button class="aow-slot-btn crimson" id="btnSkipEnd">
+          <span data-i18n="btnSkip">RESULT</span>
+          <svg class="ico" viewBox="0 0 24 24"><path d="M4 18l8.5-6L4 6v12zm9-12v12l8.5-6L13 6z"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PARCHMENT WAR LEDGER -->
+  <section class="ledger-book">
+    <div class="ledger-tabs">
+      <div class="tab-group">
+        <button class="ledger-tab active" data-tab="log" data-i18n="tabLog">📜 Battle Log</button>
+        <button class="ledger-tab" data-tab="rosters" data-i18n="tabRosters">⚔ Armies Roster</button>
+        <button class="ledger-tab" data-tab="raw" data-i18n="tabRaw">📄 output.txt</button>
+      </div>
+      <div style="font-family:var(--font-mono);font-size:11px;color:#e0c38e;padding-bottom:7px;" id="ledgerSummary">
+        Waiting for battle data...
+      </div>
+    </div>
+    <div class="ledger-body" id="ledgerBody"></div>
+  </section>
+</div>
+
+<!-- GUIDE MODAL (ILLUSTRATED FIELD MANUAL) -->
+<div class="modal-backdrop" id="guideModal">
+  <div class="decree-scroll">
+    <div class="wax-seal-pill" data-i18n="guideSeal">📖 FIELD COMMANDER'S MANUAL • MSSV 25120454</div>
+    <div class="decree-title draw" data-i18n="guideTitle">HOW THE BATTLE WORKS</div>
+    <div class="decree-sub" data-i18n="guideSub">Auto-reads output.txt from the same directory and replays every duel according to the OOP specification.</div>
+
+    <div class="guide-grid" id="guideUnitsGrid"></div>
+
+    <div class="guide-rules-box" id="guideRulesBox"></div>
+
+    <div class="guide-keys" id="guideKeysBox"></div>
+
+    <div class="decree-actions">
+      <button class="aow-slot-btn gold" id="btnCloseGuide" style="height:38px;padding:0 18px;" data-i18n="btnUnderstood">GOT IT!</button>
+    </div>
+  </div>
+</div>
+
+<!-- VICTORY / DRAW IMPERIAL DECREE MODAL -->
+<div class="modal-backdrop" id="resultModal">
+  <div class="decree-scroll">
+    <div class="wax-seal-pill" data-i18n="resultSeal">⚜ IMPERIAL DECREE • FINAL BATTLE RESULT</div>
+    <div class="decree-title" id="modalTitle">TEAM B WIN!</div>
+    <div class="decree-sub" id="modalSubtitle">The campaign has ended.</div>
+
+    <div class="decree-stats">
+      <div class="dstat-card"><div class="dstat-k" data-i18n="sumDuelsLbl">Total Duels</div><div class="dstat-v" id="sumDuels">0</div></div>
+      <div class="dstat-card"><div class="dstat-k" data-i18n="sumAliveLbl">Survivors A / B</div><div class="dstat-v" id="sumAlive">0 / 0</div></div>
+      <div class="dstat-card"><div class="dstat-k" data-i18n="sumNoneLbl">Mutual Kills</div><div class="dstat-v" id="sumNone">0</div></div>
+      <div class="dstat-card"><div class="dstat-k" data-i18n="sumMvpLbl">Battle MVP</div><div class="dstat-v" id="sumMvp" style="font-size:15px;">---</div></div>
+    </div>
+
+    <div class="survivors-box" id="survivorSection">
+      <h4 data-i18n="survHeading">Surviving Roster (Exact RESULT from output.txt)</h4>
+      <div class="survivor-scroll-list" id="survivorList"></div>
+    </div>
+
+    <div class="decree-actions">
+      <button class="aow-slot-btn" id="btnCloseModal" style="height:38px;padding:0 15px;" data-i18n="btnInspect">Inspect Field</button>
+      <button class="aow-slot-btn green" id="btnModalReplay" style="height:38px;padding:0 18px;" data-i18n="btnPlayAgain">↺ Play Again</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  /* =========================================================================
+     1. FULL BILINGUAL i18n DICTIONARY (DEFAULT: ENGLISH, TOGGLEABLE TO VI)
+     ========================================================================= */
+  const I18N = {
+    en: {
+      langLabel: 'LANGUAGE: ENGLISH',
+      langCode: 'EN',
+      eraRibbon: 'AGE OF NAPOLEON • 1815 • MSSV 25120454',
+      titlePlay: 'PLAY',
+      titleGuide: 'GUIDE',
+      holdTitle: 'Hold Menu',
+      autoLaunch: s => `Auto-starting battle in ${s.toFixed(1)}s...`,
+      heldTitle: 'Menu paused — press PLAY to begin!',
+      pickFile: 'LOAD OUTPUT.TXT',
+      fallbackHtml: 'Direct <code>file://</code> access blocks auto-reading <code>output.txt</code>. Run via Live Server or <code>python -m http.server</code> for 0-click auto-play, or select / drag-drop <code>output.txt</code> below:',
+      duelLbl: 'DUEL',
+      btnMenu: 'MENU',
+      btnGuide: 'GUIDE',
+      btnReport: '📜 REPORT',
+      pausedTag: '⏸ PAUSED',
+      btnResume: 'RESUME',
+      btnRestart: 'REPLAY',
+      btnPlay: 'PLAY',
+      btnPause: 'PAUSE',
+      btnPlayAgain: '↺ PLAY AGAIN',
+      btnSkip: 'RESULT',
+      statAtk: 'ATK',
+      statDef: 'DEF',
+      statStr: 'STR',
+      statExp: 'EXP',
+      ruleHead: '⚔ COMBAT RULE (BEATS & STR)',
+      strLbl: 'Strength',
+      readyVerdict: 'READY FOR BATTLE',
+      duelRunning: n => `DUEL #${n} • IN COMBAT...`,
+      winA: c => `⚜ ${c} (SIDE A) WINS`,
+      winB: c => `♛ ${c} (SIDE B) WINS`,
+      winNone: '☠ MUTUAL ANNIHILATION (NONE)',
+      passYes: '✓ PASS',
+      passNo: '✗ NO',
+      skipped: 'Skipped',
+      aHigher: 'A HIGHER',
+      bHigher: 'B HIGHER',
+      equalStr: 'TIED',
+      equipYes: 'EQUIP: YES',
+      equipNo: 'EQUIP: NO',
+      killsBadge: k => `⚔ ${k} ${k === 1 ? 'KILL' : 'KILLS'}`,
+      outOfTroops: 'WIPED OUT',
+      allFallen: 'All forces eliminated',
+      standBy: 'Standing by',
+      tabLog: '📜 Battle Log',
+      tabRosters: '⚔ Armies Roster',
+      tabRaw: '📄 output.txt',
+      filterAll: 'All',
+      filterAlive: 'Alive',
+      filterKia: 'Slain',
+      tagFront: 'FRONTLINE',
+      tagWait: 'RESERVE',
+      tagKia: 'K.I.A.',
+      reservesBadge: n => `+${n} RESERVES`,
+      marshalBoth: '⚔ BOTH MARSHALS ENTER THE FRONTLINE! ⚔',
+      marshalA: (c, t) => `⚜ MARSHAL ${c} (${t}) TAKES THE FIELD! ⚜`,
+      marshalB: (c, t) => `♛ MARSHAL ${c} (${t}) TAKES THE FIELD! ♛`,
+      killStreak: (c, k) => `🔥 ${c} — ${k} KILL STREAK!`,
+      slainFloat: 'SLAIN!',
+      noneFloat: 'MUTUAL KILL (NONE)!',
+      drawRibbon: 'STALEMATE — DRAW (BOTH ARMIES WIPED OUT)',
+      winRibbon: name => `VICTORY! ${name.toUpperCase()} WIN`,
+      resultSeal: '⚜ IMPERIAL DECREE • FINAL BATTLE RESULT',
+      drawTitle: 'STALEMATE — DRAW',
+      drawSub: (a, b, n) => `Both ${a} and ${b} fell to the last commander after ${n} fierce duels.`,
+      winSub: (w, n) => `${w} claimed decisive victory on the battlefield after ${n} duels!`,
+      sumDuelsLbl: 'Total Duels',
+      sumAliveLbl: 'Survivors A / B',
+      sumNoneLbl: 'Mutual Kills',
+      sumMvpLbl: 'Battle MVP',
+      mvpFmt: (c, k) => `${c} (${k} kills)`,
+      noMvp: 'None',
+      survHeading: 'Surviving Roster (Exact RESULT from output.txt)',
+      btnInspect: 'Inspect Field',
+      unitsLabel: n => `${n} UNITS`,
+      summaryBar: (nA, aA, tA, nB, aB, tB, d) => `${nA} (${aA}/${tA}) vs ${nB} (${aB}/${tB}) • ${d} duels`,
+      hiddenPrev: n => `▲ ${n} earlier duels hidden (use timeline slider above)`,
+      hiddenNext: n => `▼ ${n} upcoming duels remaining`,
+      rosterWindow: (s, t, o) => `Showing ${s} / ${t} units near frontline (+${o} others)`,
+      moreSurv: n => `+${n} more surviving units (see output.txt tab)`,
+      roles: {
+        V:  { name: 'Valiant', title: 'Imperial Grenadier', desc: 'Frontline sabre infantry. Equipment (YES) multiplies Defense ×1.5 and equips a heavy steel buckler.' },
+        A:  { name: 'Archer',  title: 'Flintlock Musketeer', desc: 'Black-powder marksman. Equipment (YES) multiplies Attack ×3.0 with a gold-banded rifled musket.' },
+        K:  { name: 'Knight',  title: 'Cuirassier Cavalry', desc: 'Mounted heavy warhorse rider. Equipment (YES) multiplies both Attack & Defense ×2.0 with steel armor.' },
+        AG: { name: 'General', title: 'Field Marshal', desc: 'Fights LAST with base stats. Boosts all soldiers via EXP (E=0: ×1, ≤2: ×1.5, ≤5: ×2, >5: ×2.5).' }
+      },
+      guideSeal: "📖 FIELD COMMANDER'S MANUAL • MSSV 25120454",
+      guideTitle: 'HOW THE BATTLE WORKS',
+      guideSub: 'Automatically loads output.txt from the same folder and replays the Napoleonic duel simulation.',
+      guideRulesHtml: `<strong>Combat Rules (Parameters for MSSV 25120454):</strong>
+        <ul>
+          <li><strong>Order of Battle:</strong> Soldiers fight in input order; the <strong>General (AG)</strong> enters last when all soldiers fall.</li>
+          <li><strong>Victory Check (beats):</strong> X beats Y if <code>DEF(X) &gt; ATK(Y)</code> AND <code>ATK(X) &ge; DEF(Y)</code>.</li>
+          <li><strong>Strength Tiebreaker:</strong> If neither side beats the other, higher <code>STR</code> wins. Equal <code>STR</code> eliminates both (<code>NONE</code>).</li>
+          <li><strong>Post-Duel Fatigue:</strong> The winner stays on the frontline but loses <code>p = 20</code> from both ATK and DEF (clamped at <code>0.00</code>).</li>
+        </ul>`,
+      guideKeysHtml: `<span>Space: Play / Pause</span><span>← / →: Prev / Next Duel</span><span>R: Replay</span><span>M: Toggle SFX</span><span>Click Canvas: Pause</span>`,
+      btnUnderstood: 'GOT IT!'
+    },
+    vi: {
+      langLabel: 'NGÔN NGỮ: TIẾNG VIỆT',
+      langCode: 'VI',
+      eraRibbon: 'ĐẠI CHIẾN NAPOLEON • 1815 • MSSV 25120454',
+      titlePlay: 'CHƠI NGAY',
+      titleGuide: 'HƯỚNG DẪN',
+      holdTitle: 'Giữ màn hình',
+      autoLaunch: s => `Tự động khai chiến sau ${s.toFixed(1)}s...`,
+      heldTitle: 'Đã giữ màn hình — bấm CHƠI NGAY để khai chiến!',
+      pickFile: 'CHỌN OUTPUT.TXT',
+      fallbackHtml: 'Mở trực tiếp qua <code>file://</code> bị trình duyệt chặn tự đọc <code>output.txt</code>. Chạy qua Live Server / <code>python -m http.server</code> để tự diễn không cần bấm, hoặc chọn / kéo thả <code>output.txt</code> bên dưới:',
+      duelLbl: 'TRẬN',
+      btnMenu: 'MENU',
+      btnGuide: 'HƯỚNG DẪN',
+      btnReport: '📜 BÁO CÁO',
+      pausedTag: '⏸ TẠM DỪNG',
+      btnResume: 'TIẾP TỤC',
+      btnRestart: 'ĐÁNH LẠI',
+      btnPlay: 'CHƠI',
+      btnPause: 'TẠM DỪNG',
+      btnPlayAgain: '↺ ĐÁNH LẠI',
+      btnSkip: 'KẾT QUẢ',
+      statAtk: 'CÔNG',
+      statDef: 'THỦ',
+      statStr: 'SỨC',
+      statExp: 'EXP',
+      ruleHead: '⚔ XÉT LUẬT ĐẤU (BEATS & STR)',
+      strLbl: 'Sức mạnh',
+      readyVerdict: 'SẴN SÀNG KHAI CHIẾN',
+      duelRunning: n => `TRẬN #${n} • ĐANG GIAO ĐẤU...`,
+      winA: c => `⚜ ${c} (BÊN A) THẮNG`,
+      winB: c => `♛ ${c} (BÊN B) THẮNG`,
+      winNone: '☠ CẢ HAI CÙNG TỬ TRẬN (NONE)',
+      passYes: '✓ ĐẠT',
+      passNo: '✗ KHÔNG',
+      skipped: 'Bỏ qua',
+      aHigher: 'A LỚN HƠN',
+      bHigher: 'B LỚN HƠN',
+      equalStr: 'BẰNG NHAU',
+      equipYes: 'TRANG BỊ: YES',
+      equipNo: 'TRANG BỊ: NO',
+      killsBadge: k => `⚔ ${k} HẠ`,
+      outOfTroops: 'HẾT QUÂN',
+      allFallen: 'Toàn quân đã tử trận',
+      standBy: 'Chờ xuất trận',
+      tabLog: '📜 Nhật ký chiến sự',
+      tabRosters: '⚔ Đội hình 2 phe',
+      tabRaw: '📄 output.txt',
+      filterAll: 'Tất cả',
+      filterAlive: 'Sống',
+      filterKia: 'Tử trận',
+      tagFront: 'TIỀN TUYẾN',
+      tagWait: 'DỰ BỊ',
+      tagKia: 'TỬ TRẬN',
+      reservesBadge: n => `+${n} DỰ BỊ`,
+      marshalBoth: '⚔ HAI VỊ THỐNG CHẾ ĐỐI ĐẦU QUYẾT TỬ! ⚔',
+      marshalA: (c, t) => `⚜ THỐNG CHẾ ${c} (${t}) XUẤT TRẬN! ⚜`,
+      marshalB: (c, t) => `♛ THỐNG CHẾ ${c} (${t}) XUẤT TRẬN! ♛`,
+      killStreak: (c, k) => `🔥 ${c} — CHUỖI ${k} MẠNG LIÊN TIẾP!`,
+      slainFloat: 'TỬ TRẬN!',
+      noneFloat: 'CÙNG TỬ TRẬN (NONE)!',
+      drawRibbon: 'HÒA TRẬN — DRAW (CẢ HAI ĐẠO QUÂN ĐỀU HẾT NGƯỜI)',
+      winRibbon: name => `CHIẾN THẮNG! ${name.toUpperCase()} WIN`,
+      resultSeal: '⚜ SẮC LỆNH CHIẾN TRƯỜNG • KẾT QUẢ CHUNG CUỘC',
+      drawTitle: 'HÒA TRẬN — DRAW',
+      drawSub: (a, b, n) => `Cả hai đạo quân ${a} và ${b} đều cạn lực lượng sau ${n} trận giao chiến đẫm máu.`,
+      winSub: (w, n) => `Đạo quân ${w} toàn thắng trên chiến trường sau ${n} trận đánh khốc liệt!`,
+      sumDuelsLbl: 'Tổng số trận',
+      sumAliveLbl: 'Sống sót A / B',
+      sumNoneLbl: 'Cùng tử trận',
+      sumMvpLbl: 'Chiến thần MVP',
+      mvpFmt: (c, k) => `${c} (${k} hạ)`,
+      noMvp: 'Không có',
+      survHeading: 'Đội hình còn lại (theo đúng phần RESULT trong output.txt)',
+      btnInspect: 'Xem chiến trường',
+      unitsLabel: n => `${n} QUÂN`,
+      summaryBar: (nA, aA, tA, nB, aB, tB, d) => `${nA} (${aA}/${tA}) vs ${nB} (${aB}/${tB}) • ${d} trận tay đôi`,
+      hiddenPrev: n => `▲ Đã ẩn ${n} trận trước (dùng thanh kéo phía trên)`,
+      hiddenNext: n => `▼ Còn ${n} trận tiếp theo`,
+      rosterWindow: (s, t, o) => `Hiển thị ${s} / ${t} quân quanh tiền tuyến (+${o} quân khác)`,
+      moreSurv: n => `+${n} quân còn sống khác (xem tab output.txt)`,
+      roles: {
+        V:  { name: 'Dũng sĩ',  title: 'Bộ binh Cận vệ (Grenadier)', desc: 'Lính cận chiến chém kiếm. Trang bị (YES) nhân Phòng thủ ×1.5 cùng khiên thép viền vàng.' },
+        A:  { name: 'Cung thủ', title: 'Lính Ngự lâm (Musketeer)', desc: 'Xạ thủ súng hỏa mai phun khói thuốc súng. Trang bị (YES) nhân Tấn công ×3.0.' },
+        K:  { name: 'Hiệp sĩ',  title: 'Kỵ binh Thiết giáp (Cavalry)', desc: 'Kỵ sĩ cưỡi chiến mã phi nước đại. Trang bị (YES) nhân cả Tấn công & Phòng thủ ×2.0.' },
+        AG: { name: 'Tướng',    title: 'Thống chế Napoleon (Marshal)', desc: 'Ra trận SAU CÙNG với chỉ số gốc. Nhân hệ số cho lính theo EXP (E=0: ×1, ≤2: ×1.5, ≤5: ×2, >5: ×2.5).' }
+      },
+      guideSeal: '📖 CẨM NANG CHỈ HUY • MSSV 25120454',
+      guideTitle: 'LUẬT CHƠI & HƯỚNG DẪN',
+      guideSub: 'Tự động đọc tập tin output.txt cùng thư mục và diễn lại trọn vẹn trận chiến theo chuẩn OOP.',
+      guideRulesHtml: `<strong>Luật giao đấu (Bộ thông số MSSV 25120454):</strong>
+        <ul>
+          <li><strong>Thứ tự ra trận:</strong> Lính ra lần lượt theo thứ tự nhập; hết lính thì <strong>Tướng (AG)</strong> ra trận sau cùng.</li>
+          <li><strong>Điều kiện thắng (beats):</strong> X thắng Y khi <code>DEF(X) &gt; ATK(Y)</code> VÀ <code>ATK(X) &ge; DEF(Y)</code>.</li>
+          <li><strong>So sức mạnh (STR):</strong> Nếu không bên nào áp đảo, người có <code>STR</code> lớn hơn thắng; bằng nhau cả hai cùng bị loại (<code>NONE</code>).</li>
+          <li><strong>Điểm trừ sau trận:</strong> Người thắng ở lại đầu hàng và bị trừ <code>p = 20</code> ở cả ATK và DEF (nhỏ hơn 0 lấy <code>0.00</code>).</li>
+        </ul>`,
+      guideKeysHtml: `<span>Space: Chơi / Tạm dừng</span><span>← / →: Lùi / Tiến trận</span><span>R: Đánh lại</span><span>M: Bật/Tắt SFX</span><span>Click sân: Tạm dừng</span>`,
+      btnUnderstood: 'ĐÃ HIỂU!'
+    }
+  };
+
+  /* =========================================================================
+     2. NAPOLEONIC WEB AUDIO ENGINE
+     ========================================================================= */
+  class NapoleonicAudio {
+    constructor() { this.ctx = null; this.enabled = false; }
+    toggle() {
+      this.enabled = !this.enabled;
+      if (this.enabled) { this.ensureCtx(); this.playDrumTap(); }
+      return this.enabled;
+    }
+    ensureCtx() {
+      if (!this.ctx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) this.ctx = new AC();
+      }
+      if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
+    }
+    noiseBuf(dur) {
+      const len = Math.floor(this.ctx.sampleRate * dur);
+      const b = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+      const d = b.getChannelData(0);
+      for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+      return b;
+    }
+    playDrumTap() {
+      if (!this.enabled || !this.ctx) return;
+      const t = this.ctx.currentTime;
+      const osc = this.ctx.createOscillator();
+      const g = this.ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(160, t);
+      osc.frequency.exponentialRampToValueAtTime(55, t + 0.09);
+      g.gain.setValueAtTime(0.18, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + 0.09);
+      osc.connect(g).connect(this.ctx.destination);
+      osc.start(t); osc.stop(t + 0.1);
+    }
+    playAttack(type) {
+      if (!this.enabled) return;
+      this.ensureCtx();
+      if (!this.ctx) return;
+      const t = this.ctx.currentTime;
+      if (type === 'A') {
+        const src = this.ctx.createBufferSource();
+        src.buffer = this.noiseBuf(0.24);
+        const flt = this.ctx.createBiquadFilter();
+        flt.type = 'bandpass';
+        flt.frequency.setValueAtTime(1150, t);
+        flt.frequency.exponentialRampToValueAtTime(220, t + 0.22);
+        const g = this.ctx.createGain();
+        g.gain.setValueAtTime(0.28, t);
+        g.gain.exponentialRampToValueAtTime(0.001, t + 0.23);
+        src.connect(flt).connect(g).connect(this.ctx.destination);
+        src.start(t);
+      } else if (type === 'V') {
+        const osc = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(920, t);
+        osc.frequency.exponentialRampToValueAtTime(2400, t + 0.06);
+        osc.frequency.exponentialRampToValueAtTime(420, t + 0.19);
+        g.gain.setValueAtTime(0.11, t);
+        g.gain.exponentialRampToValueAtTime(0.001, t + 0.2);
+        osc.connect(g).connect(this.ctx.destination);
+        osc.start(t); osc.stop(t + 0.21);
+      } else if (type === 'K') {
+        [0, 0.07, 0.14].forEach(off => {
+          const osc = this.ctx.createOscillator();
+          const g = this.ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(110, t + off);
+          osc.frequency.exponentialRampToValueAtTime(42, t + off + 0.06);
+          g.gain.setValueAtTime(0.18, t + off);
+          g.gain.exponentialRampToValueAtTime(0.001, t + off + 0.065);
+          osc.connect(g).connect(this.ctx.destination);
+          osc.start(t + off); osc.stop(t + off + 0.07);
+        });
+        const src = this.ctx.createBufferSource();
+        src.buffer = this.noiseBuf(0.14);
+        const flt = this.ctx.createBiquadFilter();
+        flt.type = 'highpass';
+        flt.frequency.setValueAtTime(1400, t + 0.12);
+        const g = this.ctx.createGain();
+        g.gain.setValueAtTime(0.18, t + 0.12);
+        g.gain.exponentialRampToValueAtTime(0.001, t + 0.25);
+        src.connect(flt).connect(g).connect(this.ctx.destination);
+        src.start(t + 0.12);
+      } else {
+        const osc = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(130, t);
+        osc.frequency.exponentialRampToValueAtTime(26, t + 0.36);
+        g.gain.setValueAtTime(0.32, t);
+        g.gain.exponentialRampToValueAtTime(0.001, t + 0.37);
+        osc.connect(g).connect(this.ctx.destination);
+        osc.start(t); osc.stop(t + 0.38);
+        const src = this.ctx.createBufferSource();
+        src.buffer = this.noiseBuf(0.35);
+        const flt = this.ctx.createBiquadFilter();
+        flt.type = 'lowpass';
+        flt.frequency.setValueAtTime(520, t);
+        const ng = this.ctx.createGain();
+        ng.gain.setValueAtTime(0.24, t);
+        ng.gain.exponentialRampToValueAtTime(0.001, t + 0.34);
+        src.connect(flt).connect(ng).connect(this.ctx.destination);
+        src.start(t);
+      }
+    }
+    playHit(heavy = false) {
+      if (!this.enabled) return;
+      this.ensureCtx();
+      if (!this.ctx) return;
+      const t = this.ctx.currentTime;
+      const dur = heavy ? 0.42 : 0.22;
+      const src = this.ctx.createBufferSource();
+      src.buffer = this.noiseBuf(dur);
+      const flt = this.ctx.createBiquadFilter();
+      flt.type = 'lowpass';
+      flt.frequency.setValueAtTime(heavy ? 500 : 820, t);
+      flt.frequency.exponentialRampToValueAtTime(90, t + dur);
+      const g = this.ctx.createGain();
+      g.gain.setValueAtTime(heavy ? 0.3 : 0.18, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+      src.connect(flt).connect(g).connect(this.ctx.destination);
+      src.start(t);
+    }
+    playTrumpet(isVictory = false, isDraw = false) {
+      if (!this.enabled) return;
+      this.ensureCtx();
+      if (!this.ctx) return;
+      const t = this.ctx.currentTime;
+      const notes = isVictory ? (isDraw ? [392, 349.23, 329.63] : [392, 523.25, 659.25, 783.99]) : [392, 493.88, 587.33];
+      notes.forEach((f, i) => {
+        const osc = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        osc.type = 'sawtooth';
+        const flt = this.ctx.createBiquadFilter();
+        flt.type = 'lowpass';
+        flt.frequency.setValueAtTime(1400, t + i * 0.11);
+        osc.frequency.setValueAtTime(f, t + i * 0.11);
+        g.gain.setValueAtTime(0.08, t + i * 0.11);
+        g.gain.exponentialRampToValueAtTime(0.001, t + i * 0.11 + 0.38);
+        osc.connect(flt).connect(g).connect(this.ctx.destination);
+        osc.start(t + i * 0.11); osc.stop(t + i * 0.11 + 0.4);
+      });
+    }
+  }
+
+  /* =========================================================================
+     3. 100% SPEC-COMPLIANT OUTPUT.TXT PARSER
+     ========================================================================= */
+  function parseUnitLine(line, teamId, uid, isGeneral) {
+    const parts = line.trim().split(/\s+/);
+    const type = parts[0];
+    const code = parts[1];
+    const attack = parseFloat(parts[2]);
+    const defense = parseFloat(parts[3]);
+    const equipped = parts[4] === 'YES';
+    const strength = parseInt(parts[5], 10);
+    const experience = isGeneral && parts.length >= 7 ? parseFloat(parts[6]) : null;
+    return {
+      uid, team: teamId, type, code,
+      initAtk: attack, initDef: defense,
+      attack, defense, equipped, strength, experience,
+      isGeneral, alive: true, kills: 0
+    };
+  }
+
+  function parseOutputTxt(rawText) {
+    const cleanText = rawText.replace(/^\uFEFF/, '');
+    const lines = cleanText.replace(/\r/g, '').split('\n').map(l => l.trim()).filter(l => l.length > 0);
+    if (lines.length < 5) throw new Error('Invalid output.txt format.');
+
+    let idx = 0;
+    function parseArmy(teamId) {
+      const headerParts = lines[idx++].split(/\s+/);
+      const n = parseInt(headerParts[headerParts.length - 1], 10);
+      if (isNaN(n) || n < 1) throw new Error(`Invalid header for Team ${teamId}.`);
+      const name = headerParts.slice(0, -1).join(' ');
+      const general = parseUnitLine(lines[idx++], teamId, `${teamId}-G`, true);
+      const soldiers = [];
+      for (let i = 0; i < n - 1; i++) soldiers.push(parseUnitLine(lines[idx++], teamId, `${teamId}-S${i}`, false));
+      const deployQueue = [...soldiers, general];
+      return { id: teamId, name, count: n, general, soldiers, deployQueue };
+    }
+
+    const teamA = parseArmy('A');
+    const teamB = parseArmy('B');
+    if (lines[idx] !== 'BATTLE') throw new Error('Missing BATTLE section.');
+    idx++;
+
+    const duels = [];
+    while (idx < lines.length && lines[idx] !== 'RESULT') {
+      const p = lines[idx++].split(/\s+/);
+      if (p[0] !== 'DUEL') continue;
+      const outcome = p[4];
+      duels.push({
+        duelNum: parseInt(p[1], 10),
+        codeA: p[2],
+        codeB: p[3],
+        outcome,
+        newAtk: outcome !== 'NONE' && p.length >= 7 ? parseFloat(p[5]) : null,
+        newDef: outcome !== 'NONE' && p.length >= 7 ? parseFloat(p[6]) : null
+      });
+    }
+
+    if (lines[idx] !== 'RESULT') throw new Error('Missing RESULT section.');
+    idx++;
+
+    let resultType = 'DRAW', winnerName = null;
+    const survivors = [];
+    if (idx < lines.length) {
+      if (lines[idx] === 'DRAW') {
+        resultType = 'DRAW';
+        idx++;
+      } else {
+        const resLine = lines[idx++];
+        winnerName = resLine.endsWith(' Win') ? resLine.slice(0, -4) : resLine;
+        resultType = (winnerName === teamA.name) ? 'A' : (winnerName === teamB.name ? 'B' : 'WIN');
+        while (idx < lines.length) {
+          survivors.push(parseUnitLine(lines[idx], resultType, `SURV-${idx}`, lines[idx].startsWith('AG ')));
+          idx++;
+        }
+      }
+    }
+
+    const clone = u => ({ ...u });
+    const simA = teamA.deployQueue.map(clone);
+    const simB = teamB.deployQueue.map(clone);
+    let ptrA = 0, ptrB = 0;
+    let maxAtk = 1, maxDef = 1, maxStr = 1;
+    [...simA, ...simB].forEach(u => {
+      if (u.attack > maxAtk) maxAtk = u.attack;
+      if (u.defense > maxDef) maxDef = u.defense;
+      if (u.strength > maxStr) maxStr = u.strength;
+    });
+
+    const timeline = [];
+    let countNone = 0;
+
+    for (let i = 0; i < duels.length; i++) {
+      const d = duels[i];
+      const uA = simA[ptrA], uB = simB[ptrB];
+      const beforeA = clone(uA), beforeB = clone(uB);
+      const aBeatsB = (uA.defense > uB.attack) && (uA.attack >= uB.defense);
+      const bBeatsA = (uB.defense > uA.attack) && (uB.attack >= uA.defense);
+
+      let reason = 'STRENGTH';
+      if (d.outcome === 'NONE') { reason = 'NONE'; countNone++; }
+      else if ((d.outcome === 'A' && aBeatsB) || (d.outcome === 'B' && bBeatsA)) reason = 'TACTICAL';
+
+      const ptrA_before = ptrA, ptrB_before = ptrB;
+      let deltaAtk = 0, deltaDef = 0;
+
+      if (d.outcome === 'A') {
+        deltaAtk = +(uA.attack - d.newAtk).toFixed(2);
+        deltaDef = +(uA.defense - d.newDef).toFixed(2);
+        uA.attack = d.newAtk; uA.defense = d.newDef; uA.kills += 1;
+        uB.alive = false; ptrB += 1;
+      } else if (d.outcome === 'B') {
+        deltaAtk = +(uB.attack - d.newAtk).toFixed(2);
+        deltaDef = +(uB.defense - d.newDef).toFixed(2);
+        uB.attack = d.newAtk; uB.defense = d.newDef; uB.kills += 1;
+        uA.alive = false; ptrA += 1;
+      } else {
+        uA.alive = false; uB.alive = false;
+        ptrA += 1; ptrB += 1;
+      }
+
+      const prev = timeline[i - 1];
+      timeline.push({
+        index: i, duelNum: d.duelNum, outcome: d.outcome, reason,
+        aBeatsB, bBeatsA, ptrA_before, ptrB_before, ptrA_after: ptrA, ptrB_after: ptrB,
+        beforeA, beforeB, afterA: clone(uA), afterB: clone(uB),
+        deltaAtk, deltaDef,
+        generalEnteredA: beforeA.isGeneral && (!prev || !prev.beforeA.isGeneral),
+        generalEnteredB: beforeB.isGeneral && (!prev || !prev.beforeB.isGeneral)
+      });
+    }
+
+    let mvp = null;
+    [...simA, ...simB].forEach(u => { if (!mvp || u.kills > mvp.kills) mvp = u; });
+
+    return {
+      rawText: cleanText, teamA, teamB, duels, timeline,
+      result: { type: resultType, winnerName, survivors, countNone, mvp },
+      scales: { maxAtk, maxDef, maxStr }
+    };
+  }
+
+  /* =========================================================================
+     4. AGE OF WAR × NAPOLEON 1815 CANVAS RENDERER
+        - Iconic Left & Right Fortified Stone Bases + Vertical Glowing HP Bars!
+        - Burning base fire & smoke when defeated!
+        - Hand-crafted Flash vector Grenadier (V), Musketeer (A), Cavalry (K), Marshal (AG)
+        - Visceral blood droplets, persistent ground splatters, flying hats, black-powder smoke!
+     ========================================================================= */
+  class AgeOfWarStage {
+    constructor(canvas) {
+      this.canvas = canvas;
+      this.ctx = canvas.getContext('2d');
+      if (!CanvasRenderingContext2D.prototype.roundRect) {
+        CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h, r) {
+          const rad = Math.min(r || 0, w / 2, h / 2);
+          this.moveTo(x + rad, y);
+          this.arcTo(x + w, y, x + w, y + h, rad);
+          this.arcTo(x + w, y + h, x, y + h, rad);
+          this.arcTo(x, y + h, x, y, rad);
+          this.arcTo(x, y, x + w, y, rad);
+          this.closePath();
+          return this;
+        };
+      }
+      this.w = 1200;
+      this.h = 495;
+      this.time = 0;
+
+      this.bloodStains = [];
+      this.craters = [];
+      this.fallenProps = [];
+      this.particles = [];
+      this.bloodDrops = [];
+      this.flyingHats = [];
+      this.flyingWeapons = [];
+      this.slashArcs = [];
+      this.shockwaves = [];
+      this.muzzleFlashes = [];
+      this.projectiles = [];
+      this.floatingTexts = [];
+      this.embers = [];
+      this.bgSmoke = [];
+      this.distantFlashes = [];
+      this.lensFlares = [];
+      this.mistBanks = [];
+      this.shake = 0;
+      this.hitFlash = 0;
+      this.goldFlash = 0;
+
+      // Dynamic 2D Cinema Camera + Slow-Mo Hit-Stop + Widescreen Letterbox!
+      this.cam = { zoom: 1.0, targetZoom: 1.0, x: 0.5, y: 0.56, targetX: 0.5, targetY: 0.56 };
+      this.letterbox = 0;
+      this.targetLetterbox = 0;
+      this.hitStop = 0;
+      this.slowMoTimer = 0;
+      this.marshalSpotlight = { active: false, side: 'BOTH', life: 0, maxLife: 1.7 };
+
+      this.view = {
+        unitA: null, unitB: null,
+        reservesA: [], reservesB: [],
+        moreA: 0, moreB: 0,
+        hpRatioA: 1, hpRatioB: 1,
+        aliveA: 0, totalA: 0,
+        aliveB: 0, totalB: 0,
+        phase: 'IDLE', phaseT: 0,
+        event: null, resultBanner: null
+      };
+
+      this.initScenery();
+      this.resize();
+      window.addEventListener('resize', () => this.resize());
+    }
+
+    initScenery() {
+      this.clouds = [
+        { x: 0.14, y: 0.18, s: 1.05, spd: 0.0052 },
+        { x: 0.44, y: 0.13, s: 1.38, spd: 0.0036 },
+        { x: 0.74, y: 0.20, s: 0.96, spd: 0.0062 },
+        { x: 0.93, y: 0.14, s: 1.12, spd: 0.0041 }
+      ];
+      this.trees = [
+        { x: 0.24, s: 0.9 }, { x: 0.28, s: 0.7 }, { x: 0.36, s: 0.65 },
+        { x: 0.64, s: 0.72 }, { x: 0.72, s: 0.88 }, { x: 0.76, s: 0.68 }
+      ];
+      this.grassTufts = [];
+      for (let i = 0; i < 46; i++) {
+        this.grassTufts.push({
+          x: (i + 0.15 + Math.random() * 0.7) / 46,
+          h: 6 + Math.random() * 9,
+          tint: i % 2 === 0 ? '#4e8328' : '#3a691c'
+        });
+      }
+      // Ambient drifting fire embers & floating war ash across the sky
+      this.embers = [];
+      for (let i = 0; i < 52; i++) {
+        this.embers.push({
+          x: Math.random(),
+          y: Math.random(),
+          vx: (Math.random() - 0.35) * 0.032,
+          vy: -0.018 - Math.random() * 0.045,
+          r: 1.2 + Math.random() * 2.4,
+          phase: Math.random() * Math.PI * 2,
+          hot: Math.random() < 0.72
+        });
+      }
+      // Persistent distant battlefield horizon fire & smoke sources
+      this.horizonFires = [
+        { x: 0.21, yOff: -34, scale: 1.0 },
+        { x: 0.43, yOff: -24, scale: 0.85 },
+        { x: 0.62, yOff: -30, scale: 1.1 },
+        { x: 0.82, yOff: -38, scale: 0.9 }
+      ];
+      this.bgSmoke = [];
+      // Layered rolling battlefield mist banks
+      this.mistBanks = [];
+      for (let i = 0; i < 6; i++) {
+        this.mistBanks.push({
+          x: i / 6,
+          yOff: -8 + (i % 3) * 14,
+          rx: 150 + (i % 3) * 65,
+          ry: 24 + (i % 2) * 12,
+          spd: 0.012 + (i % 3) * 0.006,
+          alpha: 0.13 + (i % 2) * 0.06
+        });
+      }
+    }
+
+    resize() {
+      const rect = this.canvas.parentElement.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      this.w = Math.max(320, rect.width);
+      this.h = Math.max(320, rect.height);
+      this.canvas.width = Math.round(this.w * dpr);
+      this.canvas.height = Math.round(this.h * dpr);
+      this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    clearFX(clearPersistent = false) {
+      this.particles = [];
+      this.bloodDrops = [];
+      this.flyingHats = [];
+      this.flyingWeapons = [];
+      this.slashArcs = [];
+      this.shockwaves = [];
+      this.muzzleFlashes = [];
+      this.lensFlares = [];
+      this.projectiles = [];
+      this.floatingTexts = [];
+      this.shake = 0;
+      this.hitFlash = 0;
+      this.goldFlash = 0;
+      this.hitStop = 0;
+      this.slowMoTimer = 0;
+      this.marshalSpotlight.life = 0;
+      this.cam = { zoom: 1.0, targetZoom: 1.0, x: 0.5, y: 0.56, targetX: 0.5, targetY: 0.56 };
+      if (clearPersistent) {
+        this.bloodStains = [];
+        this.craters = [];
+        this.fallenProps = [];
+      }
+    }
+
+    spawnLensFlare(x, y, color = '#ffe596', width = 260) {
+      this.lensFlares.push({ x, y, color, width, life: 0.34, maxLife: 0.34 });
+    }
+
+    triggerMarshalSpotlight(side) {
+      this.marshalSpotlight = { active: true, side, life: 1.85, maxLife: 1.85 };
+      const gY = this.h * 0.78;
+      const sx = side === 'A' ? this.w * 0.39 : (side === 'B' ? this.w * 0.61 : this.w * 0.5);
+      this.spawnLensFlare(sx, gY - 75, '#fff1a8', 420);
+      this.goldFlash = Math.max(this.goldFlash, 0.32);
+    }
+
+    triggerImpactCinema(heavy = false, allowSlowMo = true) {
+      if (allowSlowMo) {
+        this.hitStop = heavy ? 0.075 : 0.045;
+        this.slowMoTimer = heavy ? 0.32 : 0.18;
+      }
+    }
+
+    spawnAttackFX(side, unitType) {
+      const gY = this.h * 0.78;
+      const fromX = side === 'A' ? this.w * 0.39 : this.w * 0.61;
+      const toX   = side === 'A' ? this.w * 0.61 : this.w * 0.39;
+      const dir   = side === 'A' ? 1 : -1;
+
+      if (unitType === 'A') {
+        // MUSKETEER: Blazing flintlock star flash + massive billowing black-powder smoke cloud!
+        const mx = fromX + dir * 48, my = gY - 50;
+        this.muzzleFlashes.push({ x: mx, y: my, r: 28, life: 0.16, maxLife: 0.16, color: '#fff3a8' });
+        this.spawnLensFlare(mx, my, '#ffe89c', 280);
+        this.shockwaves.push({ x: mx, y: my, r: 4, maxR: 42, life: 1, color: '#ffe89c' });
+        this.shake = Math.max(this.shake, 4.5);
+        this.projectiles.push({
+          kind: 'musket', x: mx, y: my,
+          tx: toX, ty: gY - 46 + (Math.random() - 0.5) * 14,
+          t: 0, dur: 0.20
+        });
+        for (let i = 0; i < 32; i++) {
+          const isFire = i < 10;
+          this.particles.push({
+            x: mx + (Math.random() - 0.5) * 6, y: my + (Math.random() - 0.5) * 6,
+            vx: dir * (22 + Math.random() * (isFire ? 175 : 135)),
+            vy: (Math.random() - 0.62) * (isFire ? 85 : 75),
+            r: isFire ? (3.5 + Math.random() * 6.5) : (10 + Math.random() * 19),
+            life: isFire ? (0.18 + Math.random() * 0.14) : (0.95 + Math.random() * 0.9),
+            maxLife: isFire ? 0.32 : 1.85,
+            color: isFire ? (i % 2 === 0 ? '#fff28c' : '#ff8c24') : (i % 3 === 0 ? '#faf7ee' : (i % 3 === 1 ? '#dbd5c7' : '#a8a193')),
+            gravity: isFire ? 45 : -24, outline: !isFire, grow: !isFire ? 10 : 0
+          });
+        }
+      } else if (unitType === 'V') {
+        // GRENADIER: Fierce double crossed sabre cleave + blazing spark shower!
+        this.shake = Math.max(this.shake, 5.5);
+        this.slashArcs.push({
+          x: this.w * 0.5 + dir * 18, y: gY - 48,
+          dir, r: 52, life: 0.32, maxLife: 0.32,
+          color: side === 'A' ? '#e8f4ff' : '#ffe6e0'
+        });
+        this.slashArcs.push({
+          x: this.w * 0.5 + dir * 8, y: gY - 42,
+          dir, r: 38, life: 0.24, maxLife: 0.24,
+          color: '#fff1a8'
+        });
+        this.shockwaves.push({ x: this.w * 0.5, y: gY - 46, r: 6, maxR: 48, life: 1, color: '#ffd978' });
+        this.spawnSparks(this.w * 0.5, gY - 48, 24);
+      } else if (unitType === 'K') {
+        // CAVALRY: Thundering hoof dust + giant golden crescent saber cleave + impact shockwave!
+        this.shake = Math.max(this.shake, 10);
+        this.goldFlash = Math.max(this.goldFlash, 0.22);
+        this.slashArcs.push({
+          x: this.w * 0.5 + dir * 24, y: gY - 64,
+          dir, r: 74, life: 0.38, maxLife: 0.38,
+          color: '#fff4b8'
+        });
+        this.slashArcs.push({
+          x: this.w * 0.5 + dir * 12, y: gY - 56,
+          dir, r: 54, life: 0.28, maxLife: 0.28,
+          color: '#ffae38'
+        });
+        this.shockwaves.push({ x: this.w * 0.5, y: gY - 54, r: 8, maxR: 72, life: 1, color: '#ffcf5c' });
+        this.spawnLensFlare(this.w * 0.5, gY - 58, '#fff0a6', 360);
+        this.spawnSparks(this.w * 0.5, gY - 58, 28);
+        for (let i = 0; i < 20; i++) {
+          this.particles.push({
+            x: fromX + (Math.random() - 0.5) * 55, y: gY - 2,
+            vx: -dir * (35 + Math.random() * 120), vy: -18 - Math.random() * 70,
+            r: 6 + Math.random() * 11,
+            life: 0.65 + Math.random() * 0.45, maxLife: 1.1,
+            color: i % 2 === 0 ? '#c49d68' : '#8f6b3e', gravity: 48, outline: false, grow: 7
+          });
+        }
+      } else {
+        // MARSHAL (AG): DOUBLE FORTRESS CANNON SALVO WITH TOWERING FIREBALL & BLACK-POWDER SMOKE!
+        this.shake = Math.max(this.shake, 12);
+        this.goldFlash = Math.max(this.goldFlash, 0.28);
+        const fortX = side === 'A' ? this.w * 0.11 : this.w * 0.89;
+        const cx = fortX + dir * 28, cy = gY - 108;
+        this.muzzleFlashes.push({ x: cx, y: cy, r: 44, life: 0.22, maxLife: 0.22, color: '#ffcf5c' });
+        this.spawnLensFlare(cx, cy, '#ffbe55', 420);
+        this.shockwaves.push({ x: cx, y: cy, r: 8, maxR: 65, life: 1, color: '#ffae42' });
+        [0, -0.09].forEach((delay, idx) => {
+          this.projectiles.push({
+            kind: 'cannonball', x: cx, y: cy,
+            tx: toX + (idx === 1 ? -dir * 26 : 0), ty: gY - 26,
+            t: delay, dur: 0.36
+          });
+        });
+        for (let i = 0; i < 36; i++) {
+          const isFire = i < 14;
+          this.particles.push({
+            x: cx, y: cy,
+            vx: dir * (45 + Math.random() * 185),
+            vy: (Math.random() - 0.65) * 95,
+            r: isFire ? (6 + Math.random() * 11) : (12 + Math.random() * 20),
+            life: isFire ? (0.3 + Math.random() * 0.22) : (1.1 + Math.random() * 0.9),
+            maxLife: isFire ? 0.52 : 2.0,
+            color: isFire ? (i % 2 === 0 ? '#ffe066' : '#ff6f1f') : (i % 2 === 0 ? '#f2ede0' : '#9c968a'),
+            gravity: isFire ? 25 : -24, outline: !isFire, grow: !isFire ? 12 : 4
+          });
+        }
+      }
+    }
+
+    spawnSparks(x, y, count) {
+      for (let i = 0; i < count; i++) {
+        const ang = Math.random() * Math.PI * 2;
+        const spd = 85 + Math.random() * 230;
+        this.particles.push({
+          x, y, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 40,
+          r: 2.2 + Math.random() * 3.2, life: 0.32 + Math.random() * 0.28, maxLife: 0.6,
+          color: i % 3 === 0 ? '#fff8ba' : (i % 3 === 1 ? '#ffbb33' : '#ff6a1f'),
+          gravity: 260, outline: false, grow: 0
+        });
+      }
+    }
+
+    spawnBloodAndKillFX(side, defeatedUnit, heavy = false) {
+      const gY = this.h * 0.78;
+      const x = side === 'CENTER' ? this.w * 0.5 : (side === 'A' ? this.w * 0.42 : this.w * 0.58);
+      const y = gY - (defeatedUnit && defeatedUnit.type === 'K' ? 56 : 44);
+      const knockDir = side === 'A' ? -1 : 1;
+
+      this.shake = Math.max(this.shake, heavy ? 15 : 9.5);
+      this.hitFlash = heavy ? 0.38 : 0.22;
+      this.shockwaves.push({
+        x, y: gY - 26, r: 8, maxR: heavy ? 105 : 64, life: 1,
+        color: heavy ? '#ff9436' : '#ff6b57'
+      });
+
+      // Rich visceral cartoon blood burst droplets
+      const dropCount = heavy ? 44 : 28;
+      for (let i = 0; i < dropCount; i++) {
+        const spread = (Math.random() - 0.35) * Math.PI;
+        const spd = 75 + Math.random() * (heavy ? 270 : 200);
+        this.bloodDrops.push({
+          x: x + (Math.random() - 0.5) * 18,
+          y: y + (Math.random() - 0.5) * 20,
+          vx: knockDir * (40 + Math.random() * 160) + Math.cos(spread) * spd * 0.55,
+          vy: -85 - Math.random() * 185,
+          r: 2.4 + Math.random() * 4.5,
+          color: i % 3 === 0 ? '#6e0606' : (i % 3 === 1 ? '#b81111' : '#e62222'),
+          groundY: gY + 6 + Math.random() * 26,
+          life: 1.35
+        });
+      }
+
+      this.bloodStains.push({
+        x: x + knockDir * (8 + Math.random() * 26),
+        y: gY + 10 + Math.random() * 18,
+        rx: (heavy ? 28 : 19) + Math.random() * 12,
+        ry: 5 + Math.random() * 4.5,
+        alpha: 0.78
+      });
+      if (this.bloodStains.length > 52) this.bloodStains.shift();
+
+      if (defeatedUnit) {
+        // Knocked-off hat flying!
+        this.flyingHats.push({
+          x, y: y - 22,
+          vx: knockDir * (80 + Math.random() * 95),
+          vy: -195 - Math.random() * 85,
+          rot: 0, vrot: knockDir * (8 + Math.random() * 8),
+          type: defeatedUnit.type, team: defeatedUnit.team,
+          groundY: gY + 14 + Math.random() * 18,
+          bounces: 0, life: 2.6
+        });
+        // Spinning dropped weapon (musket or saber)!
+        this.flyingWeapons.push({
+          x, y: y - 8,
+          vx: knockDir * (55 + Math.random() * 110),
+          vy: -160 - Math.random() * 90,
+          rot: Math.random() * Math.PI,
+          vrot: knockDir * (10 + Math.random() * 9),
+          isMusket: defeatedUnit.type === 'A',
+          groundY: gY + 16 + Math.random() * 14,
+          life: 1.9
+        });
+      }
+
+      // Fiery explosion + billowing smoke + smoldering burning crater!
+      const blastCount = heavy ? 46 : 20;
+      if (heavy) {
+        this.muzzleFlashes.push({ x, y: gY - 28, r: 56, life: 0.24, maxLife: 0.24, color: '#ffcb57' });
+        this.spawnLensFlare(x, gY - 36, '#ffb84d', 460);
+        this.craters.push({ x, y: gY + 8, rx: 28, ry: 8, burning: true, burnLife: 16 });
+        if (this.craters.length > 18) this.craters.shift();
+      }
+      for (let i = 0; i < blastCount; i++) {
+        const ang = -Math.PI * Math.random();
+        const spd = 45 + Math.random() * (heavy ? 220 : 120);
+        const isFire = i < blastCount * (heavy ? 0.52 : 0.35);
+        this.particles.push({
+          x: x + (Math.random() - 0.5) * 16, y: gY - 22,
+          vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - (heavy ? 35 : 15),
+          r: isFire ? (6 + Math.random() * (heavy ? 14 : 7)) : (9 + Math.random() * (heavy ? 18 : 11)),
+          life: isFire ? (0.35 + Math.random() * 0.45) : (0.9 + Math.random() * 0.9),
+          maxLife: isFire ? 0.8 : 1.8,
+          color: isFire ? (i % 3 === 0 ? '#fff080' : (i % 3 === 1 ? '#ff8b24' : '#e83e1c')) : (i % 2 === 0 ? '#ded8c8' : '#57524a'),
+          gravity: isFire ? 95 : -28, outline: !isFire && i % 2 === 0, grow: !isFire ? 11 : 4
+        });
+      }
+    }
+
+    spawnFloatingText(side, text, color, offsetY = 0, big = false) {
+      const gY = this.h * 0.78;
+      const x = side === 'CENTER' ? this.w * 0.5 : (side === 'A' ? this.w * 0.39 : this.w * 0.61);
+      this.floatingTexts.push({
+        x, y: gY - 112 + offsetY, vy: -42, text, color, big,
+        life: 1.35, maxLife: 1.35
+      });
+    }
+
+    update(dt) {
+      // Real-time cinema camera & letterbox always smoothly ease even during brief hit-stop!
+      const rawDt = dt;
+      this.updateCinemaCamera(rawDt);
+
+      if (this.hitStop > 0) {
+        this.hitStop -= rawDt;
+        this.shake = Math.max(0, this.shake - rawDt * 12);
+        return;
+      }
+
+      // Dramatic slow-motion dilation right after lethal impact!
+      if (this.slowMoTimer > 0) {
+        this.slowMoTimer -= rawDt;
+        dt = rawDt * 0.36;
+      }
+
+      this.time += dt;
+      this.shake = Math.max(0, this.shake - dt * 28);
+      this.hitFlash = Math.max(0, this.hitFlash - dt * 1.9);
+      this.goldFlash = Math.max(0, this.goldFlash - dt * 2.2);
+
+      if (this.marshalSpotlight.life > 0) this.marshalSpotlight.life -= rawDt;
+
+      for (const m of this.mistBanks) {
+        m.x += m.spd * dt;
+        if (m.x > 1.25) m.x = -0.25;
+      }
+      for (let i = this.lensFlares.length - 1; i >= 0; i--) {
+        this.lensFlares[i].life -= rawDt;
+        if (this.lensFlares[i].life <= 0) this.lensFlares.splice(i, 1);
+      }
+
+      const gY = this.h * 0.78;
+      for (const c of this.clouds) {
+        c.x += c.spd * dt;
+        if (c.x > 1.15) c.x = -0.15;
+      }
+
+      // Drifting glowing embers across the battlefield
+      for (const em of this.embers) {
+        em.x += (em.vx + Math.sin(this.time * 1.6 + em.phase) * 0.008) * dt;
+        em.y += em.vy * dt;
+        if (em.y < -0.05) { em.y = 0.85 + Math.random() * 0.2; em.x = Math.random(); }
+        if (em.x < -0.05) em.x = 1.05;
+        if (em.x > 1.05) em.x = -0.05;
+      }
+
+      // Continuous distant war smoke plumes & occasional horizon artillery flashes!
+      if (Math.random() < dt * 7.5 && this.bgSmoke.length < 55) {
+        const hf = this.horizonFires[Math.floor(Math.random() * this.horizonFires.length)];
+        this.bgSmoke.push({
+          x: hf.x * this.w + (Math.random() - 0.5) * 18,
+          y: gY + hf.yOff,
+          vx: 8 + Math.random() * 16,
+          vy: -16 - Math.random() * 20,
+          r: (7 + Math.random() * 11) * hf.scale,
+          life: 2.2 + Math.random() * 1.4,
+          maxLife: 3.6,
+          fire: Math.random() < 0.22
+        });
+      }
+      if (Math.random() < dt * 1.2) {
+        const hf = this.horizonFires[Math.floor(Math.random() * this.horizonFires.length)];
+        this.distantFlashes.push({ x: hf.x * this.w + (Math.random() - 0.5) * 40, y: gY + hf.yOff - 4, life: 0.28, maxLife: 0.28 });
+      }
+      for (let i = this.bgSmoke.length - 1; i >= 0; i--) {
+        const s = this.bgSmoke[i];
+        s.life -= dt;
+        if (s.life <= 0) { this.bgSmoke.splice(i, 1); continue; }
+        s.x += s.vx * dt; s.y += s.vy * dt; s.r += dt * 7;
+      }
+      for (let i = this.distantFlashes.length - 1; i >= 0; i--) {
+        this.distantFlashes[i].life -= dt;
+        if (this.distantFlashes[i].life <= 0) this.distantFlashes.splice(i, 1);
+      }
+
+      // Smoldering craters emit flickering flames & smoke wisps!
+      for (const cr of this.craters) {
+        if (cr.burning && cr.burnLife > 0) {
+          cr.burnLife -= dt;
+          if (Math.random() < dt * 6) {
+            const isFlame = Math.random() < 0.45;
+            this.particles.push({
+              x: cr.x + (Math.random() - 0.5) * cr.rx * 1.1,
+              y: cr.y - 2,
+              vx: 6 + (Math.random() - 0.4) * 18,
+              vy: -22 - Math.random() * 34,
+              r: isFlame ? (3.5 + Math.random() * 4.5) : (5 + Math.random() * 8),
+              life: isFlame ? 0.35 : 0.85, maxLife: isFlame ? 0.35 : 0.85,
+              color: isFlame ? (Math.random() < 0.5 ? '#ffca42' : '#ff5e1a') : '#4a453e',
+              gravity: -16, outline: false, grow: isFlame ? -2 : 7
+            });
+          }
+        }
+      }
+
+      // Roaring inferno fire + thick rolling smoke from any defeated fortress!
+      if (this.view.phase === 'FINISHED') {
+        const emitFortFire = cx => {
+          if (Math.random() < dt * 36) {
+            const r = Math.random();
+            const isFlame = r < 0.58;
+            this.particles.push({
+              x: cx + (Math.random() - 0.5) * 64,
+              y: gY - 22 - Math.random() * 78,
+              vx: (Math.random() - 0.38) * 28,
+              vy: -55 - Math.random() * 85,
+              r: isFlame ? (7 + Math.random() * 11) : (12 + Math.random() * 16),
+              life: isFlame ? 0.55 : 1.25, maxLife: isFlame ? 0.55 : 1.25,
+              color: isFlame ? (r < 0.22 ? '#fff082' : (r < 0.42 ? '#ff8b1f' : '#e03616')) : '#332d28',
+              gravity: -22, outline: false, grow: isFlame ? -3 : 12
+            });
+          }
+        };
+        if (this.view.aliveA === 0) emitFortFire(this.w * 0.06);
+        if (this.view.aliveB === 0) emitFortFire(this.w * 0.94);
+      }
+
+      // Cannonballs leave fiery smoke trail in flight!
+      for (const pr of this.projectiles) {
+        if (pr.t >= 0 && pr.kind === 'cannonball' && Math.random() < dt * 55) {
+          const p = Math.min(1, pr.t / pr.dur);
+          const cx = pr.x + (pr.tx - pr.x) * p;
+          const cy = pr.y + (pr.ty - pr.y) * p - Math.sin(p * Math.PI) * 95;
+          this.particles.push({
+            x: cx, y: cy, vx: (Math.random() - 0.5) * 20, vy: -12 + (Math.random() - 0.5) * 16,
+            r: 4.5 + Math.random() * 6, life: 0.45, maxLife: 0.45,
+            color: Math.random() < 0.45 ? '#ff9d2e' : '#5e5850',
+            gravity: -10, outline: false, grow: 7
+          });
+        }
+      }
+
+      for (let i = this.particles.length - 1; i >= 0; i--) {
+        const p = this.particles[i];
+        p.life -= dt;
+        if (p.life <= 0) { this.particles.splice(i, 1); continue; }
+        p.vy += p.gravity * dt;
+        p.x += p.vx * dt; p.y += p.vy * dt;
+        if (p.grow) p.r = Math.max(1, p.r + p.grow * dt);
+      }
+
+      for (let i = this.shockwaves.length - 1; i >= 0; i--) {
+        const sw = this.shockwaves[i];
+        sw.life -= dt * 3.1;
+        if (sw.life <= 0) { this.shockwaves.splice(i, 1); continue; }
+        sw.r = sw.maxR * (1 - sw.life * sw.life);
+      }
+      for (let i = this.muzzleFlashes.length - 1; i >= 0; i--) {
+        this.muzzleFlashes[i].life -= dt;
+        if (this.muzzleFlashes[i].life <= 0) this.muzzleFlashes.splice(i, 1);
+      }
+      for (let i = this.flyingWeapons.length - 1; i >= 0; i--) {
+        const fw = this.flyingWeapons[i];
+        fw.life -= dt;
+        fw.vy += 520 * dt;
+        fw.x += fw.vx * dt; fw.y += fw.vy * dt; fw.rot += fw.vrot * dt;
+        if (fw.y >= fw.groundY) { fw.y = fw.groundY; fw.vy *= -0.25; fw.vx *= 0.45; fw.vrot *= 0.3; }
+        if (fw.life <= 0) this.flyingWeapons.splice(i, 1);
+      }
+
+      for (let i = this.bloodDrops.length - 1; i >= 0; i--) {
+        const b = this.bloodDrops[i];
+        b.life -= dt;
+        b.vy += 520 * dt;
+        b.x += b.vx * dt; b.y += b.vy * dt;
+        if (b.y >= b.groundY) {
+          this.bloodStains.push({ x: b.x, y: b.groundY, rx: b.r * 1.8, ry: b.r * 0.65, alpha: 0.78 });
+          if (this.bloodStains.length > 56) this.bloodStains.shift();
+          this.bloodDrops.splice(i, 1);
+        } else if (b.life <= 0) this.bloodDrops.splice(i, 1);
+      }
+
+      for (let i = this.flyingHats.length - 1; i >= 0; i--) {
+        const h = this.flyingHats[i];
+        h.life -= dt;
+        h.vy += 520 * dt;
+        h.x += h.vx * dt; h.y += h.vy * dt; h.rot += h.vrot * dt;
+        if (h.y >= h.groundY) {
+          h.y = h.groundY; h.vy *= -0.35; h.vx *= 0.55; h.vrot *= 0.45; h.bounces++;
+          if (h.bounces >= 2) {
+            this.fallenProps.push({ x: h.x, y: h.groundY, rot: h.rot, type: h.type, team: h.team });
+            if (this.fallenProps.length > 16) this.fallenProps.shift();
+            this.flyingHats.splice(i, 1);
+            continue;
+          }
+        }
+        if (h.life <= 0) this.flyingHats.splice(i, 1);
+      }
+
+      for (let i = this.slashArcs.length - 1; i >= 0; i--) {
+        this.slashArcs[i].life -= dt;
+        if (this.slashArcs[i].life <= 0) this.slashArcs.splice(i, 1);
+      }
+      for (let i = this.projectiles.length - 1; i >= 0; i--) {
+        this.projectiles[i].t += dt;
+        if (this.projectiles[i].t >= this.projectiles[i].dur) this.projectiles.splice(i, 1);
+      }
+      for (let i = this.floatingTexts.length - 1; i >= 0; i--) {
+        const ft = this.floatingTexts[i];
+        ft.life -= dt; ft.y += ft.vy * dt;
+        if (ft.life <= 0) this.floatingTexts.splice(i, 1);
+      }
+    }
+
+    updateCinemaCamera(dt) {
+      const v = this.view;
+      if (app.titleOpen) {
+        this.cam.targetZoom = 1.04 + Math.sin(this.time * 0.45) * 0.022;
+        this.cam.targetX = 0.5 + Math.sin(this.time * 0.25) * 0.018;
+        this.cam.targetY = 0.54;
+        this.targetLetterbox = 0;
+      } else if (this.marshalSpotlight.life > 0) {
+        this.cam.targetZoom = 1.24;
+        this.cam.targetX = this.marshalSpotlight.side === 'A' ? 0.42 : (this.marshalSpotlight.side === 'B' ? 0.58 : 0.5);
+        this.cam.targetY = 0.62;
+        this.targetLetterbox = 28;
+      } else if (v.phase === 'CLASH') {
+        this.cam.targetZoom = 1.17;
+        this.cam.targetX = 0.5;
+        this.cam.targetY = 0.63;
+        this.targetLetterbox = 18;
+      } else if (v.phase === 'IMPACT') {
+        const isBig = v.event && (v.event.outcome === 'NONE' || v.event.beforeA.type === 'K' || v.event.beforeB.type === 'K' || v.event.beforeA.isGeneral || v.event.beforeB.isGeneral);
+        this.cam.targetZoom = isBig ? 1.23 : 1.15;
+        this.cam.targetX = v.event ? (v.event.outcome === 'A' ? 0.53 : (v.event.outcome === 'B' ? 0.47 : 0.5)) : 0.5;
+        this.cam.targetY = 0.64;
+        this.targetLetterbox = isBig ? 24 : 14;
+      } else if (v.phase === 'FINISHED') {
+        this.cam.targetZoom = 1.03;
+        this.cam.targetX = v.aliveA === 0 && v.aliveB > 0 ? 0.47 : (v.aliveB === 0 && v.aliveA > 0 ? 0.53 : 0.5);
+        this.cam.targetY = 0.55;
+        this.targetLetterbox = 22;
+      } else {
+        this.cam.targetZoom = 1.0;
+        this.cam.targetX = 0.5;
+        this.cam.targetY = 0.55;
+        this.targetLetterbox = 0;
+      }
+
+      const ease = 1 - Math.exp(-dt * 5.2);
+      this.cam.zoom += (this.cam.targetZoom - this.cam.zoom) * ease;
+      this.cam.x += (this.cam.targetX - this.cam.x) * ease;
+      this.cam.y += (this.cam.targetY - this.cam.y) * ease;
+      this.letterbox += (this.targetLetterbox - this.letterbox) * (1 - Math.exp(-dt * 6.5));
+    }
+
+    render() {
+      const ctx = this.ctx;
+      const w = this.w, h = this.h;
+      const gY = h * 0.78;
+
+      ctx.save();
+      // Apply Dynamic 2D Cinema Camera (Zoom + Focus Pan + Shake) to World Stage!
+      const focusX = this.cam.x * w;
+      const focusY = this.cam.y * h;
+      ctx.translate(w * 0.5, h * 0.5);
+      ctx.scale(this.cam.zoom, this.cam.zoom);
+      ctx.translate(-focusX, -focusY);
+
+      if (this.shake > 0.2) {
+        ctx.translate((Math.random() - 0.5) * this.shake, (Math.random() - 0.5) * this.shake * 0.65);
+      }
+
+      /* 1. DRAMATIC WAR-TORN NAPOLEONIC SUNSET SKY + GOD-RAYS */
+      const sky = ctx.createLinearGradient(0, 0, 0, gY);
+      sky.addColorStop(0, '#1f497d');
+      sky.addColorStop(0.42, '#5a8bbd');
+      sky.addColorStop(0.75, '#e0a558');
+      sky.addColorStop(1, '#f28238');
+      ctx.fillStyle = sky;
+      ctx.fillRect(-140, -140, w + 280, gY + 160);
+
+      // Sun & radiating golden god-rays
+      const sunX = w * 0.5, sunY = gY * 0.66;
+      const sunGlow = ctx.createRadialGradient(sunX, sunY, 12, sunX, sunY, w * 0.45);
+      sunGlow.addColorStop(0, 'rgba(255, 246, 194, 0.92)');
+      sunGlow.addColorStop(0.28, 'rgba(255, 196, 98, 0.44)');
+      sunGlow.addColorStop(0.65, 'rgba(240, 118, 45, 0.16)');
+      sunGlow.addColorStop(1, 'rgba(240, 100, 30, 0)');
+      ctx.fillStyle = sunGlow;
+      ctx.fillRect(0, 0, w, gY);
+
+      // Diagonal sunbeams across the clouds
+      ctx.save();
+      for (let r = -2; r <= 2; r++) {
+        const sway = Math.sin(this.time * 0.4 + r) * 18;
+        ctx.fillStyle = 'rgba(255, 232, 165, 0.055)';
+        ctx.beginPath();
+        ctx.moveTo(sunX + r * 28, sunY);
+        ctx.lineTo(sunX + r * 170 - 55 + sway, 0);
+        ctx.lineTo(sunX + r * 170 + 55 + sway, 0);
+        ctx.closePath();
+        ctx.fill();
+      }
+      ctx.restore();
+
+      for (const cl of this.clouds) this.drawCloud(ctx, cl.x * w, cl.y * h, cl.s);
+
+      // Distant artillery flashes & rising war smoke behind hills
+      for (const df of this.distantFlashes) {
+        const a = df.life / df.maxLife;
+        const fg = ctx.createRadialGradient(df.x, df.y, 2, df.x, df.y, 44);
+        fg.addColorStop(0, `rgba(255, 235, 150, ${0.85 * a})`);
+        fg.addColorStop(0.45, `rgba(255, 120, 30, ${0.42 * a})`);
+        fg.addColorStop(1, 'rgba(255, 80, 15, 0)');
+        ctx.fillStyle = fg;
+        ctx.fillRect(df.x - 46, df.y - 46, 92, 92);
+      }
+      for (const s of this.bgSmoke) {
+        const a = Math.min(1, s.life / (s.maxLife * 0.55));
+        ctx.save();
+        ctx.globalAlpha = a * (s.fire ? 0.55 : 0.32);
+        ctx.fillStyle = s.fire ? '#ff8b2b' : '#423931';
+        ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      }
+
+      /* 2. DISTANT EUROPEAN MOUNTAINS, WINDMILL & ROLLING MEADOW HILLS */
+      ctx.fillStyle = '#6d8a82';
+      ctx.beginPath();
+      ctx.moveTo(0, gY);
+      ctx.quadraticCurveTo(w * 0.22, gY - 108, w * 0.42, gY - 56);
+      ctx.quadraticCurveTo(w * 0.62, gY - 118, w * 0.84, gY - 62);
+      ctx.quadraticCurveTo(w * 0.95, gY - 78, w, gY - 46);
+      ctx.lineTo(w, gY); ctx.closePath(); ctx.fill();
+
+      this.drawWindmill(ctx, w * 0.72, gY - 62);
+
+      // Midground sunlit hills + cypress trees
+      const hill = ctx.createLinearGradient(0, gY - 62, 0, gY);
+      hill.addColorStop(0, '#689e3c');
+      hill.addColorStop(1, '#3f6e22');
+      ctx.fillStyle = hill;
+      ctx.beginPath();
+      ctx.moveTo(0, gY);
+      ctx.quadraticCurveTo(w * 0.25, gY - 54, w * 0.5, gY - 22);
+      ctx.quadraticCurveTo(w * 0.75, gY - 56, w, gY - 20);
+      ctx.lineTo(w, gY); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = '#294916'; ctx.lineWidth = 2; ctx.stroke();
+
+      for (const tr of this.trees) this.drawPineTree(ctx, tr.x * w, gY - 12, tr.s);
+
+      /* 3. FOREGROUND AGE-OF-WAR GRASS & DIRT BATTLE ROAD */
+      const meadow = ctx.createLinearGradient(0, gY, 0, h);
+      meadow.addColorStop(0, '#6ea83b');
+      meadow.addColorStop(0.18, '#538629');
+      meadow.addColorStop(0.32, '#8d6941');
+      meadow.addColorStop(0.76, '#70502d');
+      meadow.addColorStop(1, '#462e17');
+      ctx.fillStyle = meadow;
+      ctx.fillRect(-140, gY, w + 280, h - gY + 160);
+
+      ctx.strokeStyle = '#264412'; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.moveTo(0, gY); ctx.lineTo(w, gY); ctx.stroke();
+
+      for (const gt of this.grassTufts) {
+        const gx = gt.x * w, gy = gY + 2;
+        ctx.strokeStyle = gt.tint; ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(gx, gy); ctx.lineTo(gx - 3, gy - gt.h);
+        ctx.moveTo(gx, gy); ctx.lineTo(gx + 3, gy - gt.h * 0.85);
+        ctx.stroke();
+      }
+
+      /* 4. ICONIC AGE OF WAR LEFT & RIGHT FORTIFIED STONE BASES + VERTICAL HP BARS! */
+      this.drawFortressBase(ctx, 'A', w, gY);
+      this.drawFortressBase(ctx, 'B', w, gY);
+
+      /* 5. CRATERS, BLOOD SPLATTERS & FALLEN HATS */
+      for (const c of this.craters) {
+        ctx.fillStyle = '#382514';
+        ctx.beginPath(); ctx.ellipse(c.x, c.y, c.rx, c.ry, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#1f1208'; ctx.lineWidth = 1.5; ctx.stroke();
+      }
+      for (const st of this.bloodStains) {
+        ctx.save();
+        ctx.globalAlpha = st.alpha;
+        ctx.fillStyle = '#7d0a0a';
+        ctx.beginPath(); ctx.ellipse(st.x, st.y, st.rx, st.ry, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#ab1111';
+        ctx.beginPath(); ctx.ellipse(st.x - st.rx * 0.2, st.y - 0.5, st.rx * 0.55, st.ry * 0.55, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      }
+      for (const fp of this.fallenProps) {
+        ctx.save(); ctx.globalAlpha = 0.85;
+        ctx.translate(fp.x, fp.y); ctx.rotate(fp.rot);
+        this.drawHatProp(ctx, fp.type, fp.team, 0.85);
+        ctx.restore();
+      }
+
+      /* 6. WAITING RESERVES MARCHING FROM BASES + ACTIVE DUELISTS + ROLLING WAR MIST */
+      this.drawReserveLine(ctx, 'A', this.view.reservesA, this.view.moreA, w, gY);
+      this.drawReserveLine(ctx, 'B', this.view.reservesB, this.view.moreB, w, gY);
+
+      // Rolling low-lying battlefield mist behind combatants
+      for (const m of this.mistBanks) {
+        const mx = m.x * w, my = gY + m.yOff;
+        const mg = ctx.createRadialGradient(mx, my, 10, mx, my, m.rx);
+        mg.addColorStop(0, `rgba(246, 224, 184, ${m.alpha})`);
+        mg.addColorStop(1, 'rgba(246, 224, 184, 0)');
+        ctx.fillStyle = mg;
+        ctx.beginPath(); ctx.ellipse(mx, my, m.rx, m.ry, 0, 0, Math.PI * 2); ctx.fill();
+      }
+
+      // Dramatic Marshal Cathedral Spotlight Cone when General enters!
+      if (this.marshalSpotlight.life > 0) {
+        const spA = Math.min(1, this.marshalSpotlight.life / 0.5);
+        const drawBeam = bx => {
+          ctx.save();
+          const bg = ctx.createLinearGradient(bx, 0, bx, gY + 20);
+          bg.addColorStop(0, `rgba(255, 240, 175, ${0.42 * spA})`);
+          bg.addColorStop(0.7, `rgba(255, 210, 110, ${0.18 * spA})`);
+          bg.addColorStop(1, 'rgba(255, 195, 85, 0)');
+          ctx.fillStyle = bg;
+          ctx.beginPath();
+          ctx.moveTo(bx - 28, -20); ctx.lineTo(bx + 28, -20);
+          ctx.lineTo(bx + 92, gY + 25); ctx.lineTo(bx - 92, gY + 25);
+          ctx.closePath(); ctx.fill();
+          ctx.restore();
+        };
+        if (this.marshalSpotlight.side === 'A' || this.marshalSpotlight.side === 'BOTH') drawBeam(w * 0.39);
+        if (this.marshalSpotlight.side === 'B' || this.marshalSpotlight.side === 'BOTH') drawBeam(w * 0.61);
+      }
+
+      this.drawActiveDuelists(ctx, w, gY);
+
+      /* 7. SLASH ARCS, PROJECTILES, BLOOD DROPS, FLYING HATS & SMOKE */
+      for (const sa of this.slashArcs) {
+        const p = sa.life / sa.maxLife;
+        ctx.save(); ctx.translate(sa.x, sa.y); ctx.scale(sa.dir, 1); ctx.globalAlpha = p;
+        ctx.strokeStyle = '#1a0e06'; ctx.lineWidth = 11 * p; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.arc(0, 0, sa.r, -Math.PI * 0.65, Math.PI * 0.45); ctx.stroke();
+        ctx.strokeStyle = sa.color; ctx.lineWidth = 6.5 * p;
+        ctx.beginPath(); ctx.arc(0, 0, sa.r, -Math.PI * 0.65, Math.PI * 0.45); ctx.stroke();
+        ctx.restore();
+      }
+
+      for (const pr of this.projectiles) {
+        if (pr.t < 0) continue;
+        const p = Math.min(1, pr.t / pr.dur);
+        const cx = pr.x + (pr.tx - pr.x) * p;
+        const arc = pr.kind === 'cannonball' ? -Math.sin(p * Math.PI) * 95 : 0;
+        const cy = pr.y + (pr.ty - pr.y) * p + arc;
+        ctx.save();
+        if (pr.kind === 'musket') {
+          const prevP = Math.max(0, p - 0.34);
+          ctx.strokeStyle = 'rgba(255, 244, 188, 0.95)'; ctx.lineWidth = 4;
+          ctx.beginPath();
+          ctx.moveTo(pr.x + (pr.tx - pr.x) * prevP, pr.y + (pr.ty - pr.y) * prevP);
+          ctx.lineTo(cx, cy); ctx.stroke();
+          ctx.fillStyle = '#2b241d'; ctx.strokeStyle = '#ffe999'; ctx.lineWidth = 1.6;
+          ctx.beginPath(); ctx.arc(cx, cy, 4, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        } else {
+          ctx.fillStyle = '#ff9824';
+          ctx.beginPath(); ctx.arc(cx - (pr.tx > pr.x ? 9 : -9), cy + 2, 7.5, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#1f1f1f'; ctx.strokeStyle = '#000'; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.arc(cx, cy, 8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#858585';
+          ctx.beginPath(); ctx.arc(cx - 2.5, cy - 2.5, 2.4, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      // Muzzle star flashes & dynamic fire glow
+      for (const mf of this.muzzleFlashes) {
+        const a = mf.life / mf.maxLife;
+        ctx.save();
+        const rad = ctx.createRadialGradient(mf.x, mf.y, 2, mf.x, mf.y, mf.r * 2.4);
+        rad.addColorStop(0, `rgba(255, 248, 190, ${0.95 * a})`);
+        rad.addColorStop(0.4, `rgba(255, 160, 42, ${0.55 * a})`);
+        rad.addColorStop(1, 'rgba(255, 90, 15, 0)');
+        ctx.fillStyle = rad;
+        ctx.beginPath(); ctx.arc(mf.x, mf.y, mf.r * 2.4, 0, Math.PI * 2); ctx.fill();
+        // Crisp 6-point comic flash star
+        ctx.translate(mf.x, mf.y);
+        ctx.fillStyle = `rgba(255, 250, 210, ${a})`;
+        ctx.beginPath();
+        for (let i = 0; i < 12; i++) {
+          const ang = (i * Math.PI) / 6;
+          const rr = i % 2 === 0 ? mf.r * a : mf.r * 0.35 * a;
+          if (i === 0) ctx.moveTo(Math.cos(ang) * rr, Math.sin(ang) * rr);
+          else ctx.lineTo(Math.cos(ang) * rr, Math.sin(ang) * rr);
+        }
+        ctx.closePath(); ctx.fill();
+        ctx.restore();
+      }
+
+      // Shockwave rings
+      for (const sw of this.shockwaves) {
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, sw.life * 0.78);
+        ctx.strokeStyle = sw.color;
+        ctx.lineWidth = 3.5 * sw.life;
+        ctx.beginPath(); ctx.arc(sw.x, sw.y, sw.r, 0, Math.PI * 2); ctx.stroke();
+        ctx.restore();
+      }
+
+      for (const b of this.bloodDrops) {
+        ctx.fillStyle = b.color; ctx.strokeStyle = '#3d0404'; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      }
+      for (const fw of this.flyingWeapons) {
+        ctx.save();
+        ctx.globalAlpha = Math.min(1, fw.life / 0.45);
+        ctx.translate(fw.x, fw.y); ctx.rotate(fw.rot);
+        ctx.strokeStyle = '#1a0f08'; ctx.lineWidth = 1.8;
+        if (fw.isMusket) {
+          ctx.fillStyle = '#754420'; ctx.fillRect(-16, -2, 16, 4); ctx.strokeRect(-16, -2, 16, 4);
+          ctx.fillStyle = '#7b878f'; ctx.fillRect(0, -1.5, 18, 3); ctx.strokeRect(0, -1.5, 18, 3);
+        } else {
+          ctx.fillStyle = '#f2c742'; ctx.fillRect(-12, -3, 6, 6); ctx.strokeRect(-12, -3, 6, 6);
+          ctx.fillStyle = '#eef5fa'; ctx.fillRect(-6, -2, 22, 4); ctx.strokeRect(-6, -2, 22, 4);
+        }
+        ctx.restore();
+      }
+      for (const fh of this.flyingHats) {
+        ctx.save(); ctx.translate(fh.x, fh.y); ctx.rotate(fh.rot);
+        this.drawHatProp(ctx, fh.type, fh.team, 1.0);
+        ctx.restore();
+      }
+      for (const p of this.particles) {
+        ctx.save(); ctx.globalAlpha = Math.max(0, (p.life / p.maxLife) * 0.92);
+        ctx.fillStyle = p.color;
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+        if (p.outline) { ctx.strokeStyle = 'rgba(40,30,20,0.32)'; ctx.lineWidth = 1.5; ctx.stroke(); }
+        ctx.restore();
+      }
+
+      // Drifting glowing fire embers across the whole scene
+      for (const em of this.embers) {
+        const flicker = 0.55 + Math.sin(this.time * 9 + em.phase) * 0.45;
+        ctx.save();
+        ctx.globalAlpha = em.hot ? 0.85 * flicker : 0.45;
+        ctx.fillStyle = em.hot ? (flicker > 0.7 ? '#ffe87c' : '#ff7b24') : '#bfb8a6';
+        ctx.beginPath(); ctx.arc(em.x * w, em.y * h, em.r, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      }
+
+      // Anamorphic Horizontal Golden Cinema Lens Flares!
+      for (const lf of this.lensFlares) {
+        const a = lf.life / lf.maxLife;
+        ctx.save();
+        const lg = ctx.createLinearGradient(lf.x - lf.width, lf.y, lf.x + lf.width, lf.y);
+        lg.addColorStop(0, 'rgba(255, 220, 130, 0)');
+        lg.addColorStop(0.35, `rgba(255, 215, 120, ${0.32 * a})`);
+        lg.addColorStop(0.5, `rgba(255, 252, 220, ${0.9 * a})`);
+        lg.addColorStop(0.65, `rgba(255, 215, 120, ${0.32 * a})`);
+        lg.addColorStop(1, 'rgba(255, 220, 130, 0)');
+        ctx.fillStyle = lg;
+        ctx.fillRect(lf.x - lf.width, lf.y - 3.5 * a, lf.width * 2, 7 * a);
+        ctx.restore();
+      }
+
+      // Foreground silhouetted grass blades at bottom edge for Flash parallax depth
+      ctx.fillStyle = '#1b1108';
+      for (let gx = -80; gx < w + 80; gx += 26) {
+        const gh = 8 + ((Math.abs(gx) * 17) % 10);
+        ctx.beginPath();
+        ctx.moveTo(gx, h + 4); ctx.lineTo(gx + 5, h - gh); ctx.lineTo(gx + 10, h + 4);
+        ctx.fill();
+      }
+
+      ctx.textAlign = 'center';
+      for (const ft of this.floatingTexts) {
+        const a = Math.min(1, ft.life / 0.45);
+        ctx.save(); ctx.globalAlpha = Math.max(0, a);
+        ctx.font = ft.big ? '800 19px "Oswald", sans-serif' : '800 14px "JetBrains Mono", monospace';
+        ctx.lineWidth = 4.5; ctx.strokeStyle = '#1b0d04'; ctx.lineJoin = 'round';
+        ctx.strokeText(ft.text, ft.x, ft.y);
+        ctx.fillStyle = ft.color; ctx.fillText(ft.text, ft.x, ft.y);
+        ctx.restore();
+      }
+
+      // End World Camera Transform — now render Screen-Space Filmic Post-Processing!
+      ctx.restore();
+
+      // Screen-Space Warm Filmic Vignette
+      const vig = ctx.createRadialGradient(w * 0.5, h * 0.48, w * 0.28, w * 0.5, h * 0.5, w * 0.72);
+      vig.addColorStop(0, 'rgba(0, 0, 0, 0)');
+      vig.addColorStop(0.72, 'rgba(18, 9, 3, 0.16)');
+      vig.addColorStop(1, 'rgba(12, 5, 2, 0.56)');
+      ctx.fillStyle = vig;
+      ctx.fillRect(0, 0, w, h);
+
+      if (this.goldFlash > 0.02) {
+        ctx.fillStyle = `rgba(255, 224, 125, ${this.goldFlash * 0.28})`;
+        ctx.fillRect(0, 0, w, h);
+      }
+      if (this.hitFlash > 0.02) {
+        ctx.fillStyle = `rgba(215, 25, 18, ${this.hitFlash * 0.30})`;
+        ctx.fillRect(0, 0, w, h);
+      }
+
+      // Dynamic Widescreen 2.39:1 Cinema Letterbox Bars!
+      if (this.letterbox > 0.5) {
+        const lb = this.letterbox;
+        ctx.fillStyle = 'rgba(10, 5, 2, 0.92)';
+        ctx.fillRect(0, 0, w, lb);
+        ctx.fillRect(0, h - lb, w, lb);
+        ctx.fillStyle = 'rgba(255, 214, 120, 0.32)';
+        ctx.fillRect(0, lb - 1.5, w, 1.5);
+        ctx.fillRect(0, h - lb, w, 1.5);
+      }
+
+      if (this.view.phase === 'FINISHED' && this.view.resultBanner && !app.titleOpen) {
+        this.drawFinishedRibbon(ctx, w, h);
+      }
+    }
+
+    /* ===== ICONIC AGE OF WAR STONE FORTRESS BASE + VERTICAL HP TUBE! ===== */
+    drawFortressBase(ctx, side, w, gY) {
+      const isA = side === 'A';
+      const dir = isA ? 1 : -1;
+      const baseX = isA ? 0 : w;
+      const bw = Math.min(118, w * 0.105);
+      const bh = 122;
+      const ratio = isA ? this.view.hpRatioA : this.view.hpRatioB;
+      const defeated = this.view.phase === 'FINISHED' && (isA ? this.view.aliveA === 0 : this.view.aliveB === 0);
+
+      ctx.save();
+      ctx.translate(baseX, gY + 12);
+      ctx.scale(dir, 1);
+
+      const ink = '#1b1008';
+      const stoneMain = defeated ? '#4a433d' : '#7b7267';
+      const stoneDark = defeated ? '#332e29' : '#595249';
+
+      // Main fortress bastion body
+      ctx.fillStyle = stoneMain;
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      ctx.moveTo(-4, 0);
+      ctx.lineTo(-4, -bh);
+      ctx.lineTo(bw * 0.88, -bh);
+      ctx.lineTo(bw, -bh * 0.72);
+      ctx.lineTo(bw, 0);
+      ctx.closePath();
+      ctx.fill(); ctx.stroke();
+
+      // Stone masonry lines
+      ctx.strokeStyle = 'rgba(26, 16, 8, 0.35)';
+      ctx.lineWidth = 1.4;
+      for (let ry = -24; ry > -bh + 14; ry -= 22) {
+        ctx.beginPath(); ctx.moveTo(0, ry); ctx.lineTo(bw * 0.94, ry); ctx.stroke();
+      }
+
+      // Battlement crenellations on roof
+      ctx.fillStyle = stoneDark;
+      ctx.strokeStyle = ink;
+      ctx.lineWidth = 2.2;
+      for (let cx = 6; cx < bw * 0.8; cx += 22) {
+        ctx.fillRect(cx, -bh - 14, 14, 15);
+        ctx.strokeRect(cx, -bh - 14, 14, 15);
+      }
+
+      // Mounted Turret Brass Cannon on roof (classic Age of War turret slot!)
+      ctx.fillStyle = '#c99024';
+      ctx.strokeStyle = ink; ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(bw * 0.52, -bh - 6);
+      ctx.lineTo(bw * 0.98, -bh - 10);
+      ctx.lineTo(bw * 0.98, -bh - 1);
+      ctx.lineTo(bw * 0.52, -bh + 3);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#5c3618';
+      ctx.beginPath(); ctx.arc(bw * 0.62, -bh + 2, 7.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+      // Arched wooden fortress gate (where troops march out!)
+      ctx.fillStyle = '#24140a';
+      ctx.strokeStyle = ink; ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.moveTo(bw * 0.34, 0);
+      ctx.lineTo(bw * 0.34, -44);
+      ctx.arc(bw * 0.58, -44, bw * 0.24, Math.PI, 0);
+      ctx.lineTo(bw * 0.82, 0);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+      // Iron portcullis bars
+      ctx.strokeStyle = '#5e4b38'; ctx.lineWidth = 1.6;
+      for (let gx = bw * 0.42; gx < bw * 0.78; gx += 9) {
+        ctx.beginPath(); ctx.moveTo(gx, -58); ctx.lineTo(gx, 0); ctx.stroke();
+      }
+
+      // Waving Team Flag atop Fortress
+      ctx.strokeStyle = '#241206'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(bw * 0.24, -bh - 12); ctx.lineTo(bw * 0.24, -bh - 66); ctx.stroke();
+      const wave = Math.sin(this.time * 4.5 + (isA ? 0 : 2)) * 4;
+      ctx.fillStyle = isA ? '#2056b3' : '#bf2222';
+      ctx.strokeStyle = ink; ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(bw * 0.24, -bh - 64);
+      ctx.quadraticCurveTo(bw * 0.5, -bh - 69 + wave, bw * 0.78, -bh - 61 + wave);
+      ctx.lineTo(bw * 0.7, -bh - 49 + wave * 0.7);
+      ctx.lineTo(bw * 0.78, -bh - 37 + wave);
+      ctx.quadraticCurveTo(bw * 0.5, -bh - 42 + wave * 0.5, bw * 0.24, -bh - 38);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#ffe278';
+      ctx.font = '700 13px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText(isA ? '⚜' : '♛', bw * 0.47, -bh - 47 + wave * 0.4);
+
+      // ===== ICONIC AGE OF WAR VERTICAL BASE HEALTH BAR RIGHT BESIDE TOWER =====
+      const barX = bw + 8;
+      const barH = 108;
+      const barW = 12;
+      ctx.fillStyle = '#1b0f06';
+      ctx.strokeStyle = '#d49c2a';
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.roundRect(barX, -barH - 6, barW, barH, 4); ctx.fill(); ctx.stroke();
+
+      const fillH = Math.max(0, (barH - 4) * Math.min(1, ratio));
+      if (fillH > 0) {
+        const fg = ctx.createLinearGradient(0, -barH - 4, 0, -8);
+        if (isA) { fg.addColorStop(0, '#6bb8ff'); fg.addColorStop(1, '#1d56b8'); }
+        else     { fg.addColorStop(0, '#ff736b'); fg.addColorStop(1, '#ad1a1a'); }
+        ctx.fillStyle = fg;
+        ctx.beginPath();
+        ctx.roundRect(barX + 2, -8 - fillH, barW - 4, fillH, 2.5);
+        ctx.fill();
+        // Classic Flash glass shine highlight
+        ctx.fillStyle = 'rgba(255,255,255,0.35)';
+        ctx.fillRect(barX + 3, -8 - fillH, 3, fillH);
+      }
+
+      ctx.restore();
+    }
+
+    drawCloud(ctx, x, y, s) {
+      ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+      ctx.fillStyle = 'rgba(255, 248, 232, 0.88)';
+      ctx.beginPath();
+      ctx.arc(-28, 4, 18, 0, Math.PI * 2); ctx.arc(-4, -6, 26, 0, Math.PI * 2);
+      ctx.arc(24, 2, 20, 0, Math.PI * 2); ctx.arc(42, 8, 13, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = 'rgba(214, 198, 174, 0.42)';
+      ctx.beginPath(); ctx.ellipse(4, 13, 46, 8, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+
+    drawPineTree(ctx, x, y, s) {
+      ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+      ctx.fillStyle = '#4f331c'; ctx.fillRect(-3, -6, 6, 14);
+      ctx.fillStyle = '#2d5c21'; ctx.strokeStyle = '#183611'; ctx.lineWidth = 1.6;
+      for (let i = 0; i < 3; i++) {
+        const ty = -8 - i * 11, tw = 16 - i * 3;
+        ctx.beginPath(); ctx.moveTo(-tw, ty); ctx.lineTo(0, ty - 18); ctx.lineTo(tw, ty); ctx.closePath();
+        ctx.fill(); ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    drawWindmill(ctx, x, y) {
+      ctx.save(); ctx.translate(x, y);
+      ctx.fillStyle = '#6e685c';
+      ctx.beginPath(); ctx.moveTo(-14, 14); ctx.lineTo(-9, -30); ctx.lineTo(9, -30); ctx.lineTo(14, 14); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#5c3822';
+      ctx.beginPath(); ctx.moveTo(-12, -29); ctx.lineTo(0, -44); ctx.lineTo(12, -29); ctx.closePath(); ctx.fill();
+      ctx.translate(0, -24); ctx.rotate(this.time * 0.45);
+      ctx.strokeStyle = '#382214'; ctx.lineWidth = 2.5;
+      for (let i = 0; i < 4; i++) {
+        ctx.rotate(Math.PI / 2);
+        ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -28); ctx.stroke();
+        ctx.fillStyle = 'rgba(245, 234, 208, 0.72)'; ctx.fillRect(1, -26, 7, 19);
+      }
+      ctx.restore();
+    }
+
+    drawReserveLine(ctx, side, reserves, moreCount, w, gY) {
+      const dir = side === 'A' ? -1 : 1;
+      const startX = side === 'A' ? w * 0.27 : w * 0.73;
+      const spacing = Math.min(40, (w * 0.13) / Math.max(1, Math.min(reserves.length, 3)));
+
+      for (let i = reserves.length - 1; i >= 0; i--) {
+        const u = reserves[i];
+        const x = startX + dir * i * spacing;
+        const y = gY + 8 + (i % 2) * 3;
+        ctx.save(); ctx.globalAlpha = 0.94 - i * 0.08;
+        this.drawNapoleonicUnit(ctx, u, x, y, side === 'A' ? 1 : -1, 0.64, false, 0, false);
+        ctx.restore();
+      }
+
+      if (moreCount > 0) {
+        const bx = side === 'A' ? w * 0.20 : w * 0.80;
+        const txt = T().reservesBadge(moreCount);
+        ctx.save();
+        ctx.font = '800 10.5px "JetBrains Mono", monospace';
+        const bw = Math.max(88, ctx.measureText(txt).width + 18);
+        ctx.fillStyle = '#f5e4bc'; ctx.strokeStyle = '#291507'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.roundRect(bx - bw / 2, gY + 28, bw, 22, 6); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = side === 'A' ? '#19458f' : '#9c1a1a';
+        ctx.textAlign = 'center';
+        ctx.fillText(txt, bx, gY + 43);
+        ctx.restore();
+      }
+    }
+
+    drawActiveDuelists(ctx, w, gY) {
+      const v = this.view;
+      const baseXA = w * 0.39, baseXB = w * 0.61;
+      let xA = baseXA, xB = baseXB, alphaA = 1, alphaB = 1, rotA = 0, rotB = 0, atkA = 0, atkB = 0;
+      let movingA = false, movingB = false;
+
+      if (v.phase === 'DEPLOY') {
+        const ease = 1 - Math.pow(1 - Math.min(1, v.phaseT), 3);
+        const ev = v.event;
+        const freshA = !ev || ev.index === 0 || (ev.ptrA_before !== (ev.prevPtrA ?? -1));
+        const freshB = !ev || ev.index === 0 || (ev.ptrB_before !== (ev.prevPtrB ?? -1));
+        if (freshA) { xA = baseXA - (1 - ease) * 110; movingA = v.phaseT < 0.95; }
+        if (freshB) { xB = baseXB + (1 - ease) * 110; movingB = v.phaseT < 0.95; }
+      } else if (v.phase === 'CLASH') {
+        const charge = Math.sin(Math.min(1, v.phaseT) * Math.PI);
+        const meleeA = v.unitA && (v.unitA.type === 'V' || v.unitA.type === 'K');
+        const meleeB = v.unitB && (v.unitB.type === 'V' || v.unitB.type === 'K');
+        xA = baseXA + charge * (meleeA ? (v.unitA.type === 'K' ? 68 : 54) : 12);
+        xB = baseXB - charge * (meleeB ? (v.unitB.type === 'K' ? 68 : 54) : 12);
+        atkA = charge; atkB = charge; movingA = meleeA; movingB = meleeB;
+      } else if (v.phase === 'IMPACT' && v.event) {
+        const p = Math.min(1, v.phaseT);
+        if (v.event.outcome === 'A' || v.event.outcome === 'NONE') { alphaB = Math.max(0.32, 1 - p * 0.68); rotB = p * 0.95; xB = baseXB + p * 32; }
+        if (v.event.outcome === 'B' || v.event.outcome === 'NONE') { alphaA = Math.max(0.32, 1 - p * 0.68); rotA = -p * 0.95; xA = baseXA - p * 32; }
+      }
+
+      if (v.unitA) {
+        ctx.save(); ctx.globalAlpha = alphaA; ctx.translate(xA, gY + 14); ctx.rotate(rotA);
+        this.drawNapoleonicUnit(ctx, v.unitA, 0, 0, 1, 1.18, true, atkA, movingA);
+        ctx.restore();
+        if (alphaA > 0.4 && !app.titleOpen) this.drawFlashNameplate(ctx, v.unitA, xA, gY - (v.unitA.type === 'K' ? 132 : 118), 'A');
+      }
+      if (v.unitB) {
+        ctx.save(); ctx.globalAlpha = alphaB; ctx.translate(xB, gY + 14); ctx.rotate(rotB);
+        this.drawNapoleonicUnit(ctx, v.unitB, 0, 0, -1, 1.18, true, atkB, movingB);
+        ctx.restore();
+        if (alphaB > 0.4 && !app.titleOpen) this.drawFlashNameplate(ctx, v.unitB, xB, gY - (v.unitB.type === 'K' ? 132 : 118), 'B');
+      }
+    }
+
+    drawFlashNameplate(ctx, u, x, y, side) {
+      ctx.save();
+      const title = `[${u.type}] ${u.code}`;
+      ctx.font = '800 12px "JetBrains Mono", monospace';
+      const wBox = Math.max(106, ctx.measureText(title).width + 26);
+      ctx.fillStyle = '#f8ebc7'; ctx.strokeStyle = '#241206'; ctx.lineWidth = 2.2;
+      ctx.beginPath(); ctx.roundRect(x - wBox / 2, y - 16, wBox, 36, 7); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = u.isGeneral ? '#d89a1e' : (side === 'A' ? '#2258b5' : '#c42323');
+      ctx.beginPath(); ctx.roundRect(x - wBox / 2 + 1.5, y - 14.5, wBox - 3, 17, 5); ctx.fill();
+      ctx.fillStyle = '#fff9e8'; ctx.textAlign = 'center';
+      ctx.fillText(title, x, y - 2);
+      ctx.font = '700 10.5px "JetBrains Mono", monospace'; ctx.fillStyle = '#2c180a';
+      ctx.fillText(`A:${u.attack.toFixed(1)} D:${u.defense.toFixed(1)}`, x, y + 14);
+      ctx.restore();
+    }
+
+    drawNapoleonicUnit(ctx, u, x, y, dir, scale, active, attackAnim, isMoving) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(dir * scale, scale);
+
+      const isA = u.team === 'A';
+      const coatMain  = isA ? '#204e9c' : '#c72626';
+      const coatDark  = isA ? '#14336b' : '#8a1515';
+      const cuffColor = isA ? '#d63029' : '#f2c744';
+      const plumeClr  = isA ? '#e0342b' : '#f7f3e8';
+      const ink = '#1a0f08';
+
+      const stride = isMoving ? Math.sin(this.time * 18) : (active ? Math.sin(this.time * 4.5) * 0.12 : 0);
+      const bob    = isMoving ? Math.abs(Math.sin(this.time * 18)) * -3.5 : (active ? Math.sin(this.time * 4.5) * 1.4 : 0);
+
+      ctx.fillStyle = 'rgba(20, 12, 5, 0.36)';
+      ctx.beginPath(); ctx.ellipse(0, 2, u.type === 'K' ? 40 : 19, 6.5, 0, 0, Math.PI * 2); ctx.fill();
+
+      if (u.type === 'AG') {
+        ctx.strokeStyle = '#ffdb63'; ctx.lineWidth = 2.8;
+        ctx.beginPath(); ctx.ellipse(0, 1, 26 + Math.sin(this.time * 5) * 2.5, 8, 0, 0, Math.PI * 2); ctx.stroke();
+      }
+
+      if (u.type === 'K') {
+        /* ===== CUIRASSIER CAVALRY ===== */
+        const gallop = isMoving ? Math.sin(this.time * 20) : Math.sin(this.time * 4) * 0.18;
+        const horseBob = isMoving ? Math.abs(Math.sin(this.time * 20)) * -5 : Math.sin(this.time * 4) * 1.2;
+        ctx.translate(0, horseBob);
+        const horseBody = isA ? '#8a5228' : '#3d332d';
+        const horseDark = isA ? '#5c3416' : '#241d19';
+
+        ctx.fillStyle = horseDark; ctx.strokeStyle = ink; ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(-28, -34); ctx.quadraticCurveTo(-44, -30 + gallop * 6, -46, -15 + gallop * 5);
+        ctx.quadraticCurveTo(-36, -18, -28, -28); ctx.closePath(); ctx.fill(); ctx.stroke();
+
+        const drawHorseLeg = (ox, oy, ang, shade) => {
+          ctx.save(); ctx.translate(ox, oy); ctx.rotate(ang);
+          ctx.fillStyle = shade; ctx.strokeStyle = ink; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.roundRect(-4, 0, 8, 22, 3); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#1c1510'; ctx.fillRect(-4.5, 19, 9, 4.5);
+          ctx.restore();
+        };
+        drawHorseLeg(-19, -22, -gallop * 0.55 - 0.1, horseDark);
+        drawHorseLeg(16, -22, gallop * 0.55 + 0.12, horseDark);
+
+        ctx.fillStyle = horseBody; ctx.strokeStyle = ink; ctx.lineWidth = 2.2;
+        ctx.beginPath(); ctx.ellipse(-2, -32, 29, 15, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+        ctx.fillStyle = coatMain;
+        ctx.beginPath(); ctx.roundRect(-21, -46, 30, 17, 4); ctx.fill(); ctx.stroke();
+        if (u.equipped) { ctx.strokeStyle = '#ffd966'; ctx.lineWidth = 2; ctx.strokeRect(-18, -43, 24, 11); }
+
+        drawHorseLeg(-13, -22, gallop * 0.52, horseBody);
+        drawHorseLeg(21, -22, -gallop * 0.62 - attackAnim * 0.35, horseBody);
+
+        ctx.fillStyle = horseBody; ctx.strokeStyle = ink; ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(16, -34); ctx.quadraticCurveTo(25, -54, 33, -60);
+        ctx.lineTo(44, -50); ctx.lineTo(39, -43); ctx.lineTo(29, -45); ctx.lineTo(24, -28);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+
+        ctx.fillStyle = horseDark;
+        ctx.beginPath(); ctx.moveTo(15, -39); ctx.lineTo(25, -60); ctx.lineTo(31, -59); ctx.lineTo(21, -39);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+
+        if (u.equipped) {
+          ctx.fillStyle = '#c8d4de'; ctx.strokeStyle = ink; ctx.lineWidth = 1.6;
+          ctx.beginPath(); ctx.moveTo(31, -60); ctx.lineTo(43, -51); ctx.lineTo(39, -47); ctx.lineTo(29, -54);
+          ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#d9a42e';
+          ctx.beginPath(); ctx.arc(24, -33, 6, -Math.PI * 0.5, Math.PI * 0.5); ctx.fill(); ctx.stroke();
+        }
+        ctx.fillStyle = '#111'; ctx.beginPath(); ctx.arc(34, -52, 1.8, 0, Math.PI * 2); ctx.fill();
+
+        ctx.fillStyle = '#f5eedc'; ctx.strokeStyle = ink; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.roundRect(-8, -46, 10, 14, 3); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#1f1712';
+        ctx.beginPath(); ctx.roundRect(-8, -34, 9, 13, 2); ctx.fill(); ctx.stroke();
+
+        ctx.fillStyle = coatMain;
+        ctx.beginPath(); ctx.roundRect(-14, -73, 20, 29, 5); ctx.fill(); ctx.stroke();
+
+        if (u.equipped) {
+          const ag = ctx.createLinearGradient(-12, -72, 6, -50);
+          ag.addColorStop(0, '#eef5fa'); ag.addColorStop(0.5, '#9cb0bf'); ag.addColorStop(1, '#5d7080');
+          ctx.fillStyle = ag;
+          ctx.beginPath(); ctx.roundRect(-12, -72, 18, 23, 5); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#f5c747'; ctx.fillRect(-13, -73, 20, 4.5);
+        } else {
+          ctx.strokeStyle = '#fff9eb'; ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.moveTo(-11, -71); ctx.lineTo(4, -50); ctx.stroke();
+        }
+
+        ctx.fillStyle = '#f0c097'; ctx.strokeStyle = ink; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(-3, -80, 7.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+        ctx.fillStyle = '#1c1714';
+        ctx.beginPath();
+        ctx.moveTo(-10, -88); ctx.quadraticCurveTo(-24, -84, -26, -68 + gallop * 4);
+        ctx.quadraticCurveTo(-18, -72, -10, -82); ctx.closePath(); ctx.fill(); ctx.stroke();
+
+        ctx.fillStyle = '#b9cad6';
+        ctx.beginPath(); ctx.arc(-3, -82, 9, Math.PI, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#f2bf38'; ctx.fillRect(-12, -84, 19, 3.5);
+        ctx.fillStyle = plumeClr;
+        ctx.beginPath(); ctx.ellipse(-7, -91, 3.5, 6.5, -0.25, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+        ctx.save(); ctx.translate(-2, -67); ctx.rotate(-0.85 + attackAnim * 1.95);
+        ctx.fillStyle = coatDark;
+        ctx.beginPath(); ctx.roundRect(-3, -3, 18, 7, 3); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#f5c842'; ctx.beginPath(); ctx.arc(16, 0, 4.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#edf5fa'; ctx.strokeStyle = ink; ctx.lineWidth = 1.8;
+        ctx.beginPath(); ctx.moveTo(18, -2.5); ctx.quadraticCurveTo(36, -8, 52, -3);
+        ctx.quadraticCurveTo(36, 0, 18, 2.5); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.restore();
+
+      } else if (u.type === 'A') {
+        /* ===== MUSKETEER ===== */
+        ctx.translate(0, bob);
+        const drawLeg = (ox, rot) => {
+          ctx.save(); ctx.translate(ox, -20); ctx.rotate(rot);
+          ctx.fillStyle = '#f5eedc'; ctx.strokeStyle = ink; ctx.lineWidth = 2;
+          ctx.fillRect(-4, 0, 8, 10); ctx.strokeRect(-4, 0, 8, 10);
+          ctx.fillStyle = '#241c17'; ctx.fillRect(-4.5, 9, 9, 12); ctx.strokeRect(-4.5, 9, 9, 12);
+          ctx.restore();
+        };
+        drawLeg(-5, stride * 0.45); drawLeg(5, -stride * 0.45);
+
+        ctx.fillStyle = coatDark; ctx.strokeStyle = ink; ctx.lineWidth = 2.2;
+        ctx.beginPath(); ctx.moveTo(-12, -50); ctx.lineTo(-22, -22); ctx.lineTo(-4, -26); ctx.lineTo(-4, -50);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+
+        ctx.fillStyle = coatMain;
+        ctx.beginPath(); ctx.roundRect(-11, -52, 22, 33, 5); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#faf3e1'; ctx.fillRect(-3, -50, 9, 25);
+        ctx.strokeStyle = '#fff'; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(-9, -50); ctx.lineTo(8, -22); ctx.stroke();
+
+        if (u.equipped) {
+          ctx.fillStyle = '#ffda66'; ctx.strokeStyle = ink; ctx.lineWidth = 1.4;
+          for (let k = 0; k < 3; k++) { ctx.beginPath(); ctx.arc(-6 + k * 5, -44 + k * 6, 2.8, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); }
+        }
+
+        ctx.fillStyle = '#f2c197'; ctx.strokeStyle = ink; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(0, -61, 9, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#1b1109'; ctx.beginPath(); ctx.arc(4, -62, 1.6, 0, Math.PI * 2); ctx.fill();
+        ctx.fillRect(1, -57.5, 6, 2);
+
+        ctx.fillStyle = '#241c18'; ctx.strokeStyle = ink; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(-10, -68); ctx.lineTo(-7, -80); ctx.lineTo(7, -80); ctx.lineTo(10, -68);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(-18, -67); ctx.quadraticCurveTo(0, -72, 19, -68);
+        ctx.quadraticCurveTo(0, -64, -18, -67); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = u.equipped ? '#ffe169' : plumeClr;
+        ctx.beginPath(); ctx.moveTo(-6, -77); ctx.quadraticCurveTo(-20, -90, -25, -75 + Math.sin(this.time * 6) * 2);
+        ctx.quadraticCurveTo(-16, -79, -6, -73); ctx.closePath(); ctx.fill(); ctx.stroke();
+
+        const kick = attackAnim * 7;
+        ctx.save(); ctx.translate(-kick, -43);
+        ctx.fillStyle = '#7a4722'; ctx.strokeStyle = ink; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(-8, 4); ctx.lineTo(24, -4); ctx.lineTo(24, 1); ctx.lineTo(-6, 9);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = u.equipped ? '#eef4f8' : '#5f6970';
+        ctx.fillRect(10, -6, 36, 4.5); ctx.strokeRect(10, -6, 36, 4.5);
+        if (u.equipped) {
+          ctx.fillStyle = '#ffcf40'; ctx.fillRect(22, -6.5, 4, 5.5); ctx.fillRect(36, -6.5, 4, 5.5);
+        }
+        ctx.fillStyle = '#f2c197'; ctx.beginPath(); ctx.arc(16, 0, 3.8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.restore();
+
+      } else if (u.type === 'V') {
+        /* ===== IMPERIAL GRENADIER ===== */
+        ctx.translate(0, bob);
+        const drawLeg = (ox, rot) => {
+          ctx.save(); ctx.translate(ox, -20); ctx.rotate(rot);
+          ctx.fillStyle = '#f7f1e1'; ctx.strokeStyle = ink; ctx.lineWidth = 2;
+          ctx.fillRect(-4.5, 0, 9, 12); ctx.strokeRect(-4.5, 0, 9, 12);
+          ctx.fillStyle = '#1d1612'; ctx.fillRect(-5, 11, 10, 10); ctx.strokeRect(-5, 11, 10, 10);
+          ctx.restore();
+        };
+        drawLeg(-5, stride * 0.55); drawLeg(5, -stride * 0.55);
+
+        ctx.fillStyle = '#5c3c1e'; ctx.strokeStyle = ink; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.roundRect(-18, -50, 9, 22, 3); ctx.fill(); ctx.stroke();
+
+        ctx.fillStyle = coatMain;
+        ctx.beginPath(); ctx.roundRect(-12, -54, 24, 35, 5); ctx.fill(); ctx.stroke();
+        ctx.strokeStyle = '#fff'; ctx.lineWidth = 3.2;
+        ctx.beginPath(); ctx.moveTo(-10, -51); ctx.lineTo(10, -23); ctx.moveTo(10, -51); ctx.lineTo(-10, -23); ctx.stroke();
+        ctx.fillStyle = cuffColor; ctx.strokeStyle = ink; ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.ellipse(-11, -52, 5, 3.5, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.ellipse(11, -52, 5, 3.5, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+        ctx.fillStyle = '#f2c197'; ctx.strokeStyle = ink; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(0, -63, 9, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#21140c'; ctx.beginPath(); ctx.arc(4, -64, 1.7, 0, Math.PI * 2); ctx.fill();
+        ctx.fillRect(0, -59.5, 8, 2.4);
+
+        ctx.fillStyle = '#211c1a'; ctx.strokeStyle = ink; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.roundRect(-10, -90, 20, 22, 6); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#f5c742'; ctx.beginPath(); ctx.roundRect(1, -82, 8, 10, 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = plumeClr; ctx.beginPath(); ctx.ellipse(-7, -92, 3.5, 8, -0.15, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+        if (u.equipped) {
+          const sg = ctx.createLinearGradient(6, -54, 21, -24);
+          sg.addColorStop(0, '#eef5fa'); sg.addColorStop(0.55, '#8fa4b5'); sg.addColorStop(1, '#4c5f6e');
+          ctx.fillStyle = sg; ctx.strokeStyle = '#ffd659'; ctx.lineWidth = 2.4;
+          ctx.beginPath();
+          ctx.moveTo(8, -53); ctx.lineTo(21, -49); ctx.lineTo(19, -25); ctx.lineTo(11, -18); ctx.lineTo(6, -28);
+          ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.strokeStyle = ink; ctx.lineWidth = 1.4; ctx.stroke();
+        }
+
+        ctx.save(); ctx.translate(4, -44); ctx.rotate(-0.65 + attackAnim * 1.75);
+        ctx.fillStyle = coatDark; ctx.strokeStyle = ink; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.roundRect(-2, -3.5, 16, 7, 3); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#f5c742'; ctx.beginPath(); ctx.arc(15, 0, 4, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#f0f7fc';
+        ctx.beginPath(); ctx.moveTo(17, -3); ctx.lineTo(42, -5); ctx.lineTo(46, 0); ctx.lineTo(17, 3);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.restore();
+
+      } else {
+        /* ===== NAPOLEON FIELD MARSHAL ===== */
+        ctx.translate(0, bob);
+        ctx.strokeStyle = '#291507'; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(-18, 2); ctx.lineTo(-18, -98); ctx.stroke();
+        ctx.fillStyle = '#ffd859'; ctx.strokeStyle = ink; ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.arc(-18, -101, 5.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        const fw = Math.sin(this.time * 5.5) * 4;
+        ctx.fillStyle = coatMain;
+        ctx.beginPath();
+        ctx.moveTo(-18, -94); ctx.quadraticCurveTo(-34, -97 + fw, -48, -90 + fw);
+        ctx.lineTo(-44, -67 + fw); ctx.quadraticCurveTo(-32, -72 + fw * 0.5, -18, -68);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.strokeStyle = '#ffd966'; ctx.lineWidth = 2; ctx.strokeRect(-42, -88 + fw * 0.4, 20, 14);
+
+        ctx.fillStyle = '#faf3e1'; ctx.strokeStyle = ink; ctx.lineWidth = 2;
+        ctx.fillRect(-9, -24, 7.5, 11); ctx.strokeRect(-9, -24, 7.5, 11);
+        ctx.fillRect(2, -24, 7.5, 11); ctx.strokeRect(2, -24, 7.5, 11);
+        ctx.fillStyle = '#1b130e';
+        ctx.fillRect(-9.5, -15, 8.5, 16); ctx.strokeRect(-9.5, -15, 8.5, 16);
+        ctx.fillRect(1.5, -15, 8.5, 16); ctx.strokeRect(1.5, -15, 8.5, 16);
+
+        ctx.fillStyle = isA ? '#8a1a1a' : '#1b2b4a';
+        ctx.beginPath(); ctx.moveTo(-12, -56); ctx.quadraticCurveTo(-28, -36, -24, -8 + Math.sin(this.time * 5) * 2);
+        ctx.lineTo(-6, -14); ctx.lineTo(-6, -56); ctx.closePath(); ctx.fill(); ctx.stroke();
+
+        ctx.fillStyle = coatMain;
+        ctx.beginPath(); ctx.roundRect(-13, -58, 26, 36, 5); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#fff9e6'; ctx.fillRect(-5, -56, 12, 31);
+        ctx.fillStyle = '#ffcf45'; ctx.strokeStyle = ink; ctx.lineWidth = 1.6;
+        ctx.fillRect(-13, -58, 26, 5.5); ctx.strokeRect(-13, -58, 26, 5.5);
+        ctx.fillRect(-12, -33, 24, 4.5); ctx.strokeRect(-12, -33, 24, 4.5);
+
+        ctx.fillStyle = '#f2c197'; ctx.strokeStyle = ink; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(0, -68, 9.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#1d120a'; ctx.beginPath(); ctx.arc(4, -69, 1.8, 0, Math.PI * 2); ctx.fill();
+
+        ctx.fillStyle = '#1c1817'; ctx.strokeStyle = ink; ctx.lineWidth = 2.2;
+        ctx.beginPath(); ctx.moveTo(-21, -73); ctx.quadraticCurveTo(0, -96, 21, -73);
+        ctx.quadraticCurveTo(0, -71, -21, -73); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.strokeStyle = '#ffda66'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(-16, -75); ctx.quadraticCurveTo(0, -91, 16, -75); ctx.stroke();
+        ctx.fillStyle = isA ? '#e0352b' : '#2d63c4';
+        ctx.beginPath(); ctx.arc(2, -80, 4, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(2, -80, 1.8, 0, Math.PI * 2); ctx.fill();
+
+        ctx.save(); ctx.translate(8, -48); ctx.rotate(-0.9 + attackAnim * 1.45);
+        ctx.fillStyle = '#ffcf45'; ctx.strokeStyle = ink; ctx.lineWidth = 1.8;
+        ctx.beginPath(); ctx.arc(10, 0, 4.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#fff6c9';
+        ctx.beginPath(); ctx.moveTo(13, -2.5); ctx.lineTo(44, -4); ctx.lineTo(48, 0); ctx.lineTo(13, 2.5);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.restore();
+      }
+      ctx.restore();
+    }
+
+    drawHatProp(ctx, type, team, s) {
+      ctx.save(); ctx.scale(s, s); ctx.strokeStyle = '#1a0f08'; ctx.lineWidth = 1.8;
+      if (type === 'AG') {
+        ctx.fillStyle = '#1d1816';
+        ctx.beginPath(); ctx.moveTo(-16, 4); ctx.quadraticCurveTo(0, -14, 16, 4); ctx.closePath(); ctx.fill(); ctx.stroke();
+      } else if (type === 'V') {
+        ctx.fillStyle = '#211c1a'; ctx.beginPath(); ctx.roundRect(-8, -10, 16, 16, 4); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#f5c742'; ctx.fillRect(-3, -4, 6, 7);
+      } else if (type === 'K') {
+        ctx.fillStyle = '#b9cad6'; ctx.beginPath(); ctx.arc(0, 2, 8.5, Math.PI, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#f2bf38'; ctx.fillRect(-9, 1, 18, 3);
+      } else {
+        ctx.fillStyle = '#241c18'; ctx.beginPath(); ctx.ellipse(0, 3, 14, 3.5, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillRect(-6, -6, 12, 8); ctx.strokeRect(-6, -6, 12, 8);
+      }
+      ctx.restore();
+    }
+
+    drawFinishedRibbon(ctx, w, h) {
+      const b = this.view.resultBanner;
+      ctx.save();
+      ctx.font = '800 17px "Cinzel", "Playfair Display", serif';
+      const tw = Math.min(w - 40, ctx.measureText(b.text).width + 56);
+      const bx = (w - tw) / 2, by = h - 72;
+      ctx.fillStyle = '#faf0d2'; ctx.strokeStyle = '#2b1608'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.roundRect(bx, by, tw, 38, 8); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = '#c9922a'; ctx.lineWidth = 1.5; ctx.strokeRect(bx + 4, by + 4, tw - 8, 30);
+      ctx.fillStyle = b.color; ctx.textAlign = 'center';
+      ctx.fillText(b.text, w / 2, by + 25);
+      ctx.restore();
+    }
+  }
+
+  /* =========================================================================
+     5. SIMULATION CONTROLLER & BILINGUAL UI ENGINE
+     ========================================================================= */
+  const audio = new NapoleonicAudio();
+  const stage = new AgeOfWarStage(document.getElementById('battleCanvas'));
+
+  const app = {
+    lang: 'en',          // DEFAULT LANGUAGE: ENGLISH
+    data: null,
+    currentStep: 0,
+    playing: false,
+    speed: 1,
+    phase: 'IDLE',
+    phaseElapsed: 0,
+    activeDuelIdx: -1,
+    activeTab: 'log',
+    filterA: 'all',
+    filterB: 'all',
+    unitsA: [],
+    unitsB: [],
+    ptrA: 0,
+    ptrB: 0,
+    alertTimer: null,
+    modalTimer: null,
+    titleOpen: true,
+    titleAuto: false,
+    titleElapsed: 0,
+    titleDuration: 2.0
+  };
+
+  const T = () => I18N[app.lang];
+  const el = id => document.getElementById(id);
+
+  function applyLanguage() {
+    const dict = T();
+    document.documentElement.lang = app.lang;
+
+    document.querySelectorAll('[data-i18n]').forEach(node => {
+      const key = node.getAttribute('data-i18n');
+      if (typeof dict[key] === 'string') node.textContent = dict[key];
+    });
+
+    el('topLangCode').textContent = dict.langCode;
+    el('titleLangTxt').textContent = dict.langLabel;
+    el('fileFallbackMsg').innerHTML = dict.fallbackHtml;
+    el('soundTxt').textContent = audio.enabled ? '🔊 SFX' : '🔇 SFX';
+
+    // Rebuild Guide Modal content in active language
+    const grid = el('guideUnitsGrid');
+    grid.innerHTML = ['V', 'A', 'K', 'AG'].map(code => {
+      const r = dict.roles[code];
+      return `
+        <div class="guide-card">
+          <div class="guide-card-head">
+            <div class="class-crest ${code}" style="height:26px;min-width:30px;font-size:11px;">${code}</div>
+            <div class="guide-card-title">${r.name} • ${r.title}</div>
+          </div>
+          <p>${r.desc}</p>
+        </div>
+      `;
+    }).join('');
+    el('guideRulesBox').innerHTML = dict.guideRulesHtml;
+    el('guideKeysBox').innerHTML = dict.guideKeysHtml;
+
+    if (app.data) {
+      el('introCntA').textContent = dict.unitsLabel(app.data.teamA.count);
+      el('introCntB').textContent = dict.unitsLabel(app.data.teamB.count);
+      if (app.phase === 'FINISHED') {
+        const isDraw = app.data.result.type === 'DRAW';
+        stage.view.resultBanner = isDraw
+          ? { text: dict.drawRibbon, color: '#7a4b0b' }
+          : { text: dict.winRibbon(app.data.result.winnerName), color: app.data.result.type === 'A' ? '#16448c' : '#9c1717' };
+      }
+      const ev = app.activeDuelIdx >= 0 ? app.data.timeline[app.activeDuelIdx] : (app.data.timeline[0] || null);
+      updateAllUI(ev, app.phase === 'IMPACT' || app.phase === 'FINISHED');
+      if (el('resultModal').classList.contains('show')) populateResultModal();
+    }
+  }
+
+  function toggleLanguage() {
+    app.lang = app.lang === 'en' ? 'vi' : 'en';
+    applyLanguage();
+  }
+
+  function showTitleScreen() {
+    app.titleOpen = true;
+    app.playing = false;
+
+    el('pauseRibbon').classList.remove('show');
+    el('titleScreen').classList.add('show');
+
+    if (app.data) {
+      el('titleMatchup').style.display = 'inline-flex';
+      el('titleMenuStack').style.display = 'flex';
+      el('fileFallbackBox').classList.remove('show');
+      el('introTeamA').textContent = app.data.teamA.name;
+      el('introTeamB').textContent = app.data.teamB.name;
+      el('introCntA').textContent = T().unitsLabel(app.data.teamA.count);
+      el('introCntB').textContent = T().unitsLabel(app.data.teamB.count);
+      const curEv = app.activeDuelIdx >= 0 ? app.data.timeline[app.activeDuelIdx] : (app.data.timeline[0] || null);
+      const isPost = app.phase === 'IMPACT' || app.phase === 'FINISHED';
+      syncStageView(curEv, isPost);
+      updateAllUI(curEv, isPost);
+    }
+  }
+
+  function hideTitleScreen() {
+    app.titleOpen = false;
+    el('titleScreen').classList.remove('show');
+  }
+
+  function launchFromTitle(fromUserClick) {
+    if (!app.data) return;
+    hideTitleScreen();
+    if (fromUserClick && !audio.enabled) {
+      audio.toggle();
+      el('soundTxt').textContent = '🔊 SFX';
+      el('btnSound').classList.add('active');
+    }
+    app.playing = true;
+    if (app.data.timeline.length === 0) finishBattle(true);
+    else if (app.phase === 'IDLE' || app.phase === 'FINISHED') startDuelAt(0);
+    else if (app.phase === 'IMPACT') {
+      if (app.activeDuelIdx + 1 < app.data.timeline.length) startDuelAt(app.activeDuelIdx + 1);
+      else finishBattle(true);
+    } else {
+      updateAllUI(app.data.timeline[Math.max(0, app.activeDuelIdx)], false);
+    }
+  }
+
+  function getPhaseDurations() {
+    const total = app.data ? app.data.timeline.length : 1;
+    let scale = 1.0;
+    if (total > 200) scale = 0.22;
+    else if (total > 50) scale = 0.45;
+    else if (total > 15) scale = 0.72;
+    const sp = Math.max(0.25, app.speed);
+    return { deploy: (0.42 * scale) / sp, clash: (0.56 * scale) / sp, impact: (0.86 * scale) / sp };
+  }
+
+  function reconstructStateAt(completedCount) {
+    const d = app.data;
+    const uA = d.teamA.deployQueue.map(u => ({ ...u }));
+    const uB = d.teamB.deployQueue.map(u => ({ ...u }));
+    let pA = 0, pB = 0;
+
+    for (let i = 0; i < completedCount && i < d.timeline.length; i++) {
+      const ev = d.timeline[i];
+      if (ev.outcome === 'A') {
+        uA[ev.ptrA_before].attack = ev.afterA.attack;
+        uA[ev.ptrA_before].defense = ev.afterA.defense;
+        uA[ev.ptrA_before].kills = ev.afterA.kills;
+        uB[ev.ptrB_before].alive = false;
+      } else if (ev.outcome === 'B') {
+        uB[ev.ptrB_before].attack = ev.afterB.attack;
+        uB[ev.ptrB_before].defense = ev.afterB.defense;
+        uB[ev.ptrB_before].kills = ev.afterB.kills;
+        uA[ev.ptrA_before].alive = false;
+      } else {
+        uA[ev.ptrA_before].alive = false;
+        uB[ev.ptrB_before].alive = false;
+      }
+      pA = ev.ptrA_after; pB = ev.ptrB_after;
+    }
+
+    app.unitsA = uA; app.unitsB = uB; app.ptrA = pA; app.ptrB = pB;
+  }
+
+  function showMarshalScroll(text) {
+    const s = el('marshalScroll');
+    s.textContent = text;
+    s.classList.add('show');
+    clearTimeout(app.alertTimer);
+    app.alertTimer = setTimeout(() => s.classList.remove('show'), 1800);
+  }
+
+  function startDuelAt(duelIdx) {
+    const d = app.data;
+    if (!d || duelIdx >= d.timeline.length) { finishBattle(true); return; }
+
+    reconstructStateAt(duelIdx);
+    app.currentStep = duelIdx;
+    app.activeDuelIdx = duelIdx;
+    app.phase = 'DEPLOY';
+    app.phaseElapsed = 0;
+
+    const ev = d.timeline[duelIdx];
+    const prev = duelIdx > 0 ? d.timeline[duelIdx - 1] : null;
+    ev.prevPtrA = prev ? prev.ptrA_before : -1;
+    ev.prevPtrB = prev ? prev.ptrB_before : -1;
+
+    if (ev.generalEnteredA || ev.generalEnteredB) {
+      const dict = T();
+      const side = ev.generalEnteredA && ev.generalEnteredB ? 'BOTH' : (ev.generalEnteredA ? 'A' : 'B');
+      const msg = side === 'BOTH'
+        ? dict.marshalBoth
+        : (side === 'A' ? dict.marshalA(ev.beforeA.code, d.teamA.name) : dict.marshalB(ev.beforeB.code, d.teamB.name));
+      showMarshalScroll(msg);
+      stage.triggerMarshalSpotlight(side);
+      if (app.speed <= 5) { audio.playDrumTap(); audio.playTrumpet(false, false); }
+    }
+
+    syncStageView(ev, false);
+    updateAllUI(ev, false);
+  }
+
+  function enterClashPhase() {
+    const ev = app.data.timeline[app.activeDuelIdx];
+    app.phase = 'CLASH';
+    app.phaseElapsed = 0;
+    if (app.speed <= 5) {
+      stage.spawnAttackFX('A', ev.beforeA.type);
+      stage.spawnAttackFX('B', ev.beforeB.type);
+      audio.playAttack(ev.beforeA.type);
+      if (ev.beforeB.type !== ev.beforeA.type) setTimeout(() => audio.playAttack(ev.beforeB.type), 85);
+    } else {
+      stage.spawnAttackFX(ev.outcome === 'B' ? 'B' : 'A', ev.outcome === 'B' ? ev.beforeB.type : ev.beforeA.type);
+    }
+    syncStageView(ev, false);
+  }
+
+  function enterImpactPhase() {
+    const ev = app.data.timeline[app.activeDuelIdx];
+    app.phase = 'IMPACT';
+    app.phaseElapsed = 0;
+    app.currentStep = app.activeDuelIdx + 1;
+    reconstructStateAt(app.currentStep);
+
+    const heavy = ev.beforeA.type === 'K' || ev.beforeB.type === 'K' || ev.beforeA.type === 'AG' || ev.beforeB.type === 'AG' || ev.outcome === 'NONE';
+    const dict = T();
+    stage.triggerImpactCinema(heavy, app.speed <= 2);
+
+    if (ev.outcome === 'A') {
+      stage.spawnBloodAndKillFX('B', ev.beforeB, heavy);
+      if (app.speed <= 5) audio.playHit(heavy);
+      stage.spawnFloatingText('B', dict.slainFloat, '#ff4d45', -4, true);
+      if (ev.deltaAtk > 0 || ev.deltaDef > 0) stage.spawnFloatingText('A', `-${ev.deltaAtk.toFixed(0)} ATK / -${ev.deltaDef.toFixed(0)} DEF`, '#ffe478', -10, false);
+      if (ev.afterA.kills >= 2 && app.speed <= 5) showMarshalScroll(dict.killStreak(ev.afterA.code, ev.afterA.kills));
+    } else if (ev.outcome === 'B') {
+      stage.spawnBloodAndKillFX('A', ev.beforeA, heavy);
+      if (app.speed <= 5) audio.playHit(heavy);
+      stage.spawnFloatingText('A', dict.slainFloat, '#ff4d45', -4, true);
+      if (ev.deltaAtk > 0 || ev.deltaDef > 0) stage.spawnFloatingText('B', `-${ev.deltaAtk.toFixed(0)} ATK / -${ev.deltaDef.toFixed(0)} DEF`, '#ffe478', -10, false);
+      if (ev.afterB.kills >= 2 && app.speed <= 5) showMarshalScroll(dict.killStreak(ev.afterB.code, ev.afterB.kills));
+    } else {
+      stage.spawnBloodAndKillFX('A', ev.beforeA, true);
+      stage.spawnBloodAndKillFX('B', ev.beforeB, true);
+      if (app.speed <= 5) audio.playHit(true);
+      stage.spawnFloatingText('CENTER', dict.noneFloat, '#ffcf5c', -16, true);
+    }
+
+    syncStageView(ev, true);
+    updateAllUI(ev, true);
+  }
+
+  function finishBattle(openModal = true) {
+    const d = app.data;
+    app.playing = false;
+    app.phase = 'FINISHED';
+    app.currentStep = d.timeline.length;
+    reconstructStateAt(app.currentStep);
+
+    const dict = T();
+    const isDraw = d.result.type === 'DRAW';
+    stage.view.resultBanner = isDraw
+      ? { text: dict.drawRibbon, color: '#7a4b0b' }
+      : { text: dict.winRibbon(d.result.winnerName), color: d.result.type === 'A' ? '#16448c' : '#9c1717' };
+
+    const lastEv = d.timeline[d.timeline.length - 1] || null;
+    syncStageView(lastEv, true);
+    updateAllUI(lastEv, true);
+    el('btnReport').style.display = 'inline-flex';
+    audio.playTrumpet(true, isDraw);
+
+    if (openModal) {
+      clearTimeout(app.modalTimer);
+      app.modalTimer = setTimeout(() => { populateResultModal(); el('resultModal').classList.add('show'); }, 650);
+    }
+  }
+
+  function jumpToStep(step, pauseFirst = true) {
+    if (!app.data) return;
+    clearTimeout(app.modalTimer);
+    hideTitleScreen();
+    el('resultModal').classList.remove('show');
+    if (pauseFirst) app.playing = false;
+
+    const total = app.data.timeline.length;
+    const clamped = Math.max(0, Math.min(total, step));
+    app.currentStep = clamped;
+    reconstructStateAt(clamped);
+    stage.clearFX(false);
+
+    if (clamped === 0) {
+      app.activeDuelIdx = -1;
+      app.phase = 'IDLE';
+      const curEv = app.activeDuelIdx >= 0 ? app.data.timeline[app.activeDuelIdx] : (app.data.timeline[0] || null);
+      const isPost = app.phase === 'IMPACT' || app.phase === 'FINISHED';
+      syncStageView(curEv, isPost);
+      updateAllUI(curEv, isPost);
+    } else if (clamped >= total) {
+      finishBattle(false);
+    } else {
+      app.activeDuelIdx = clamped - 1;
+      app.phase = 'IMPACT';
+      stage.view.phaseT = 0.72;
+      const ev = app.data.timeline[app.activeDuelIdx];
+      syncStageView(ev, true);
+      updateAllUI(ev, true);
+    }
+  }
+
+  function syncStageView(ev, postImpact) {
+    const d = app.data;
+    if (!d) return;
+    const v = stage.view;
+    v.phase = app.phase;
+    v.event = ev;
+
+    const aliveA = Math.max(0, d.teamA.count - app.ptrA);
+    const aliveB = Math.max(0, d.teamB.count - app.ptrB);
+    v.aliveA = aliveA; v.totalA = d.teamA.count; v.hpRatioA = aliveA / d.teamA.count;
+    v.aliveB = aliveB; v.totalB = d.teamB.count; v.hpRatioB = aliveB / d.teamB.count;
+
+    if (app.phase === 'FINISHED') {
+      v.unitA = app.ptrA < app.unitsA.length ? app.unitsA[app.ptrA] : null;
+      v.unitB = app.ptrB < app.unitsB.length ? app.unitsB[app.ptrB] : null;
+      const rA = app.unitsA.slice(app.ptrA + 1);
+      const rB = app.unitsB.slice(app.ptrB + 1);
+      v.reservesA = rA.slice(0, 3); v.reservesB = rB.slice(0, 3);
+      v.moreA = Math.max(0, rA.length - 3); v.moreB = Math.max(0, rB.length - 3);
+    } else if (ev) {
+      v.unitA = postImpact ? ev.afterA : ev.beforeA;
+      v.unitB = postImpact ? ev.afterB : ev.beforeB;
+      const rA = app.unitsA.slice(ev.ptrA_before + 1);
+      const rB = app.unitsB.slice(ev.ptrB_before + 1);
+      v.reservesA = rA.slice(0, 3); v.reservesB = rB.slice(0, 3);
+      v.moreA = Math.max(0, rA.length - 3); v.moreB = Math.max(0, rB.length - 3);
+    }
+  }
+
+  function updateAllUI(ev, postImpact) {
+    const d = app.data;
+    if (!d) return;
+    const dict = T();
+    const total = d.timeline.length;
+    const aliveA = Math.max(0, d.teamA.count - app.ptrA);
+    const aliveB = Math.max(0, d.teamB.count - app.ptrB);
+
+    el('hudTeamALbl').textContent = d.teamA.name;
+    el('hudTeamBLbl').textContent = d.teamB.name;
+    el('hudAliveA').textContent = `${aliveA} / ${d.teamA.count}`;
+    el('hudAliveB').textContent = `${aliveB} / ${d.teamB.count}`;
+
+    const shownDuel = app.phase === 'FINISHED' ? total : Math.min(total, Math.max(1, app.activeDuelIdx + 1));
+    el('hudDuel').textContent = `${app.phase === 'IDLE' ? 0 : shownDuel} / ${total}`;
+
+    const btnPP = el('btnPlayPause');
+    const pauseRib = el('pauseRibbon');
+    const icoPlay   = '<svg class="ico" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>';
+    const icoPause  = '<svg class="ico" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>';
+    const icoReplay = '<svg class="ico" viewBox="0 0 24 24"><path d="M12 5V1L7 6l5 5V7c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H4c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8z"/></svg>';
+
+    if (app.titleOpen) {
+      btnPP.className = 'aow-slot-btn green';
+      btnPP.innerHTML = `${icoPlay}<span>${dict.btnPlay}</span>`;
+      pauseRib.classList.remove('show');
+    } else if (app.phase === 'FINISHED') {
+      btnPP.className = 'aow-slot-btn gold';
+      btnPP.innerHTML = `${icoReplay}<span>${dict.btnRestart}</span>`;
+      pauseRib.classList.remove('show');
+    } else if (app.playing) {
+      btnPP.className = 'aow-slot-btn gold';
+      btnPP.innerHTML = `${icoPause}<span>${dict.btnPause}</span>`;
+      pauseRib.classList.remove('show');
+    } else {
+      btnPP.className = 'aow-slot-btn green';
+      btnPP.innerHTML = `${icoPlay}<span>${dict.btnResume}</span>`;
+      pauseRib.classList.add('show');
+    }
+
+    el('timelineSlider').max = total;
+    el('timelineSlider').value = app.currentStep;
+    el('scrubberTxt').textContent = `${app.currentStep} / ${total}`;
+    el('ledgerSummary').textContent = dict.summaryBar(d.teamA.name, aliveA, d.teamA.count, d.teamB.name, aliveB, d.teamB.count, total);
+
+    const uA = ev ? (postImpact ? ev.afterA : ev.beforeA) : app.unitsA[0];
+    const uB = ev ? (postImpact ? ev.afterB : ev.beforeB) : app.unitsB[0];
+    renderPlaque('A', uA, ev, postImpact);
+    renderPlaque('B', uB, ev, postImpact);
+    renderVerdict(ev, postImpact);
+    renderLedger();
+  }
+
+  function renderPlaque(side, u, ev, postImpact) {
+    const dict = T();
+    const plaque = el(`plaque${side}`);
+    plaque.classList.remove('flash-win', 'flash-kia');
+
+    if (!u) {
+      el(`crest${side}`).textContent = '--';
+      el(`code${side}`).textContent = dict.outOfTroops;
+      el(`role${side}`).textContent = dict.allFallen;
+      el(`atk${side}`).textContent = '0.00';
+      el(`def${side}`).textContent = '0.00';
+      el(`str${side}`).textContent = '0';
+      el(`dropAtk${side}`).textContent = '';
+      el(`dropDef${side}`).textContent = '';
+      el(`kills${side}`).style.display = 'none';
+      el(`expSlot${side}`).style.display = 'none';
+      el(`strip${side}`).classList.remove('with-exp');
+      return;
+    }
+
+    const r = dict.roles[u.type] || dict.roles.V;
+    const crest = el(`crest${side}`);
+    crest.textContent = u.type;
+    crest.className = `class-crest ${u.type}`;
+    el(`code${side}`).textContent = u.code;
+    el(`role${side}`).textContent = `${r.name} • ${r.title}`;
+
+    const eq = el(`equip${side}`);
+    eq.textContent = u.equipped ? dict.equipYes : dict.equipNo;
+    eq.className = `wax-badge ${u.equipped ? 'yes' : 'no'}`;
+
+    const kEl = el(`kills${side}`);
+    if (u.kills > 0) { kEl.style.display = 'inline-block'; kEl.textContent = dict.killsBadge(u.kills); }
+    else kEl.style.display = 'none';
+
+    const sc = app.data.scales;
+    el(`atk${side}`).textContent = u.attack.toFixed(2);
+    el(`def${side}`).textContent = u.defense.toFixed(2);
+    el(`str${side}`).textContent = String(u.strength);
+    el(`barAtk${side}`).style.width = `${Math.min(100, (u.attack / sc.maxAtk) * 100)}%`;
+    el(`barDef${side}`).style.width = `${Math.min(100, (u.defense / sc.maxDef) * 100)}%`;
+    el(`barStr${side}`).style.width = `${Math.min(100, (u.strength / sc.maxStr) * 100)}%`;
+
+    if (u.isGeneral && u.experience !== null) {
+      el(`expSlot${side}`).style.display = 'block';
+      el(`strip${side}`).classList.add('with-exp');
+      el(`exp${side}`).textContent = u.experience.toFixed(2);
+      el(`barExp${side}`).style.width = `${Math.min(100, (u.experience / 20) * 100)}%`;
+    } else {
+      el(`expSlot${side}`).style.display = 'none';
+      el(`strip${side}`).classList.remove('with-exp');
+    }
+
+    el(`dropAtk${side}`).textContent = '';
+    el(`dropDef${side}`).textContent = '';
+    if (ev && postImpact) {
+      if (ev.outcome === side) {
+        plaque.classList.add('flash-win');
+        if (ev.deltaAtk > 0) el(`dropAtk${side}`).textContent = `-${ev.deltaAtk.toFixed(2)}`;
+        if (ev.deltaDef > 0) el(`dropDef${side}`).textContent = `-${ev.deltaDef.toFixed(2)}`;
+      } else {
+        plaque.classList.add('flash-kia');
+      }
+    }
+  }
+
+  function renderVerdict(ev, postImpact) {
+    const dict = T();
+    const rA = el('ruleRowA'), rB = el('ruleRowB'), rS = el('ruleRowStr');
+    rA.className = 'rule-item'; rB.className = 'rule-item'; rS.className = 'rule-item';
+
+    if (!ev) {
+      el('ruleResA').textContent = '--'; el('ruleResB').textContent = '--';
+      el('ruleStrCmp').textContent = '-- vs --'; el('ruleResStr').textContent = '--';
+      el('verdictBanner').textContent = dict.readyVerdict;
+      return;
+    }
+
+    el('ruleResA').textContent = ev.aBeatsB ? dict.passYes : dict.passNo;
+    el('ruleResB').textContent = ev.bBeatsA ? dict.passYes : dict.passNo;
+    el('ruleStrCmp').textContent = `${ev.beforeA.strength} vs ${ev.beforeB.strength}`;
+
+    if (ev.aBeatsB) { rA.classList.add('win-a'); el('ruleResStr').textContent = dict.skipped; }
+    else if (ev.bBeatsA) { rB.classList.add('win-b'); el('ruleResStr').textContent = dict.skipped; }
+    else if (ev.outcome === 'A') { rS.classList.add('win-a'); el('ruleResStr').textContent = dict.aHigher; }
+    else if (ev.outcome === 'B') { rS.classList.add('win-b'); el('ruleResStr').textContent = dict.bHigher; }
+    else { rS.classList.add('tie'); el('ruleResStr').textContent = dict.equalStr; }
+
+    const vb = el('verdictBanner');
+    if (!postImpact && app.phase !== 'FINISHED') {
+      vb.textContent = dict.duelRunning(ev.duelNum); vb.style.color = '#ffe078';
+    } else if (ev.outcome === 'A') {
+      vb.textContent = dict.winA(ev.beforeA.code); vb.style.color = '#87c2ff';
+    } else if (ev.outcome === 'B') {
+      vb.textContent = dict.winB(ev.beforeB.code); vb.style.color = '#ff8b85';
+    } else {
+      vb.textContent = dict.winNone; vb.style.color = '#ffcf70';
+    }
+  }
+
+  function renderLedger() {
+    const body = el('ledgerBody');
+    const d = app.data;
+    if (!d) return;
+    const dict = T();
+
+    if (app.activeTab === 'raw') {
+      body.innerHTML = `<pre class="raw-ledger">${escapeHtml(d.rawText)}</pre>`;
+      return;
+    }
+
+    if (app.activeTab === 'log') {
+      const total = d.timeline.length;
+      const focusIdx = Math.max(0, Math.min(total - 1, app.activeDuelIdx >= 0 ? app.activeDuelIdx : app.currentStep - 1));
+      const MAX_LOG = 180;
+      let start = 0, end = total;
+      if (total > MAX_LOG) { start = Math.max(0, focusIdx - 80); end = Math.min(total, start + MAX_LOG); }
+
+      const wrap = document.createElement('div');
+      wrap.className = 'dispatch-list';
+
+      if (start > 0) {
+        const n = document.createElement('div'); n.className = 'window-note';
+        n.textContent = dict.hiddenPrev(start); wrap.appendChild(n);
+      }
+
+      let curEl = null;
+      for (let i = start; i < end; i++) {
+        const ev = d.timeline[i];
+        const isCur = i === app.activeDuelIdx || (app.phase === 'FINISHED' && i === total - 1);
+        const isFut = i >= app.currentStep && i !== app.activeDuelIdx;
+        const row = document.createElement('div');
+        row.className = 'dispatch-entry' + (isCur ? ' current' : '') + (isFut ? ' future' : '');
+        row.onclick = () => jumpToStep(i + 1, true);
+        const outTxt = ev.outcome === 'NONE'
+          ? 'NONE'
+          : `${ev.outcome} (${ev.outcome === 'A' ? ev.afterA.attack.toFixed(2) : ev.afterB.attack.toFixed(2)} / ${ev.outcome === 'A' ? ev.afterA.defense.toFixed(2) : ev.afterB.defense.toFixed(2)})`;
+        row.innerHTML = `
+          <span class="de-num">#${ev.duelNum}</span>
+          <span class="de-pair"><span class="ca">${escapeHtml(ev.beforeA.code)}</span> vs <span class="cb">${escapeHtml(ev.beforeB.code)}</span></span>
+          <span class="de-out ${ev.outcome}">${outTxt}</span>
+        `;
+        if (isCur) curEl = row;
+        wrap.appendChild(row);
+      }
+
+      if (end < total) {
+        const n = document.createElement('div'); n.className = 'window-note';
+        n.textContent = dict.hiddenNext(total - end); wrap.appendChild(n);
+      }
+
+      body.innerHTML = ''; body.appendChild(wrap);
+      if (curEl) curEl.scrollIntoView({ block: 'nearest', behavior: 'auto' });
+      return;
+    }
+
+    const grid = document.createElement('div');
+    grid.className = 'rosters-two-col';
+    grid.appendChild(buildRosterCol('A'));
+    grid.appendChild(buildRosterCol('B'));
+    body.innerHTML = ''; body.appendChild(grid);
+  }
+
+  function buildRosterCol(side) {
+    const dict = T();
+    const team = side === 'A' ? app.data.teamA : app.data.teamB;
+    const units = side === 'A' ? app.unitsA : app.unitsB;
+    const ptr = side === 'A' ? app.ptrA : app.ptrB;
+    const filter = side === 'A' ? app.filterA : app.filterB;
+
+    const col = document.createElement('div');
+    const alive = Math.max(0, team.count - ptr);
+
+    const head = document.createElement('div');
+    head.className = 'roster-col-head';
+    head.innerHTML = `
+      <div class="roster-col-title ${side.toLowerCase()}">${side === 'A' ? '⚜' : '♛'} ${escapeHtml(team.name)} (${alive}/${team.count})</div>
+      <div class="mini-filter-group">
+        <button class="mini-filter ${filter === 'all' ? 'active' : ''}" data-f="all">${dict.filterAll}</button>
+        <button class="mini-filter ${filter === 'alive' ? 'active' : ''}" data-f="alive">${dict.filterAlive}</button>
+        <button class="mini-filter ${filter === 'kia' ? 'active' : ''}" data-f="kia">${dict.filterKia}</button>
+      </div>
+    `;
+    head.querySelectorAll('.mini-filter').forEach(b => {
+      b.onclick = () => { if (side === 'A') app.filterA = b.dataset.f; else app.filterB = b.dataset.f; renderLedger(); };
+    });
+    col.appendChild(head);
+
+    const ordered = [units[units.length - 1], ...units.slice(0, units.length - 1)];
+    const filtered = ordered.filter(u => filter === 'alive' ? u.alive : (filter === 'kia' ? !u.alive : true));
+    const MAX_SHOW = 100;
+    let slice = filtered, omitted = 0;
+    if (filtered.length > MAX_SHOW) {
+      const act = ptr < units.length ? units[ptr] : null;
+      const pos = act ? filtered.findIndex(u => u.uid === act.uid) : 0;
+      const st = Math.max(0, pos - 20);
+      slice = filtered.slice(st, st + MAX_SHOW);
+      omitted = filtered.length - slice.length;
+    }
+
+    const activeUid = ptr < units.length ? units[ptr].uid : null;
+    const list = document.createElement('div'); list.className = 'roster-items';
+
+    for (const u of slice) {
+      const isFront = u.uid === activeUid && u.alive;
+      const row = document.createElement('div');
+      row.className = 'roster-item' + (isFront ? (side === 'A' ? ' active-a' : ' active-b') : '') + (!u.alive ? ' kia' : '');
+      const expPart = u.isGeneral && u.experience !== null ? ` • EXP ${u.experience.toFixed(2)}` : '';
+      const kPart = u.kills > 0 ? ` • ⚔${u.kills}` : '';
+      const tag = !u.alive
+        ? `<span class="ri-tag kia">${dict.tagKia}</span>`
+        : (isFront ? `<span class="ri-tag front">${dict.tagFront}</span>` : `<span class="ri-tag wait">${dict.tagWait}</span>`);
+
+      row.innerHTML = `
+        <div class="class-crest ${u.type}" style="height:26px;font-size:11px;">${u.type}</div>
+        <div>
+          <div class="ri-code">${escapeHtml(u.code)} <span class="wax-badge ${u.equipped ? 'yes' : 'no'}" style="font-size:9px;padding:1px 5px;margin-left:4px;">${u.equipped ? 'YES' : 'NO'}</span></div>
+          <div class="ri-stats">ATK ${u.attack.toFixed(2)} • DEF ${u.defense.toFixed(2)} • STR ${u.strength}${expPart}${kPart}</div>
+        </div>
+        ${tag}
+      `;
+      list.appendChild(row);
+    }
+
+    if (omitted > 0) {
+      const n = document.createElement('div'); n.className = 'window-note';
+      n.textContent = dict.rosterWindow(slice.length, filtered.length, omitted);
+      list.appendChild(n);
+    }
+    col.appendChild(list);
+    return col;
+  }
+
+  function populateResultModal() {
+    const d = app.data; if (!d) return;
+    const dict = T(), res = d.result;
+    const title = el('modalTitle'), sub = el('modalSubtitle');
+
+    if (res.type === 'DRAW') {
+      title.textContent = dict.drawTitle;
+      title.className = 'decree-title draw';
+      sub.textContent = dict.drawSub(d.teamA.name, d.teamB.name, d.timeline.length);
+    } else {
+      title.textContent = `${res.winnerName} WIN!`;
+      title.className = `decree-title ${res.type === 'A' ? 'win-a' : 'win-b'}`;
+      sub.textContent = dict.winSub(res.winnerName, d.timeline.length);
+    }
+
+    const aliveA = Math.max(0, d.teamA.count - app.ptrA);
+    const aliveB = Math.max(0, d.teamB.count - app.ptrB);
+    el('sumDuels').textContent = d.timeline.length;
+    el('sumAlive').textContent = `${aliveA} / ${aliveB}`;
+    el('sumNone').textContent = res.countNone;
+    el('sumMvp').textContent = res.mvp && res.mvp.kills > 0 ? dict.mvpFmt(res.mvp.code, res.mvp.kills) : dict.noMvp;
+
+    const survSec = el('survivorSection'), survList = el('survivorList');
+    if (res.type === 'DRAW' || res.survivors.length === 0) {
+      survSec.style.display = 'none';
+    } else {
+      survSec.style.display = 'block';
+      const showN = Math.min(res.survivors.length, 150);
+      let html = '';
+      for (let i = 0; i < showN; i++) {
+        const u = res.survivors[i];
+        const exp = u.isGeneral && u.experience !== null ? ` • EXP ${u.experience.toFixed(2)}` : '';
+        html += `
+          <div class="surv-row">
+            <span><span class="class-crest ${u.type}" style="display:inline-grid;height:22px;min-width:28px;font-size:10px;margin-right:6px;">${u.type}</span><strong>${escapeHtml(u.code)}</strong> (${u.equipped ? 'YES' : 'NO'})</span>
+            <span>ATK ${u.attack.toFixed(2)} • DEF ${u.defense.toFixed(2)} • STR ${u.strength}${exp}</span>
+          </div>
+        `;
+      }
+      if (res.survivors.length > showN) html += `<div class="window-note">${dict.moreSurv(res.survivors.length - showN)}</div>`;
+      survList.innerHTML = html;
+    }
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+  }
+
+  /* =========================================================================
+     6. MAIN 60FPS ANIMATION LOOP
+     ========================================================================= */
+  let lastTs = performance.now();
+  function tick(now) {
+    const dt = Math.min(0.1, (now - lastTs) / 1000);
+    lastTs = now;
+
+    if (app.data && app.playing && !app.titleOpen) {
+      const dur = getPhaseDurations();
+      const total = app.data.timeline.length;
+
+      if (app.speed >= 20 && total > 80 && app.phase !== 'FINISHED') {
+        const stride = Math.max(1, Math.min(12, Math.floor(total / 120)));
+        const nextIdx = Math.min(total - 1, Math.max(0, app.activeDuelIdx) + stride);
+        app.activeDuelIdx = nextIdx;
+        app.currentStep = nextIdx + 1;
+        reconstructStateAt(app.currentStep);
+        const ev = app.data.timeline[nextIdx];
+        stage.spawnBloodAndKillFX(ev.outcome === 'NONE' ? 'CENTER' : (ev.outcome === 'A' ? 'B' : 'A'), ev.outcome === 'A' ? ev.beforeB : ev.beforeA, false);
+        syncStageView(ev, true);
+        updateAllUI(ev, true);
+        if (nextIdx >= total - 1) finishBattle(true);
+      } else if (stage.hitStop <= 0) {
+        const simDt = stage.slowMoTimer > 0 ? dt * 0.38 : dt;
+        app.phaseElapsed += simDt;
+        if (app.phase === 'IDLE') startDuelAt(0);
+        else if (app.phase === 'DEPLOY') {
+          stage.view.phaseT = Math.min(1, app.phaseElapsed / Math.max(0.01, dur.deploy));
+          if (app.phaseElapsed >= dur.deploy) enterClashPhase();
+        } else if (app.phase === 'CLASH') {
+          stage.view.phaseT = Math.min(1, app.phaseElapsed / Math.max(0.01, dur.clash));
+          if (app.phaseElapsed >= dur.clash) enterImpactPhase();
+        } else if (app.phase === 'IMPACT') {
+          stage.view.phaseT = Math.min(1, app.phaseElapsed / Math.max(0.01, dur.impact));
+          if (app.phaseElapsed >= dur.impact) {
+            if (app.activeDuelIdx + 1 < total) startDuelAt(app.activeDuelIdx + 1);
+            else finishBattle(true);
+          }
+        }
+      }
+    }
+
+    stage.update(dt);
+    stage.render();
+    requestAnimationFrame(tick);
+  }
+
+  /* =========================================================================
+     7. LOAD OUTPUT.TXT & WIRE ALL AGE OF WAR CONTROLS
+     ========================================================================= */
+  function loadSimulationFromText(rawText, skipTitle = false) {
+    try {
+      clearTimeout(app.modalTimer);
+      el('resultModal').classList.remove('show');
+      el('fileFallbackBox').classList.remove('show');
+      el('btnReport').style.display = 'none';
+
+      app.data = parseOutputTxt(rawText);
+      stage.clearFX(true);
+      stage.view.resultBanner = null;
+      reconstructStateAt(0);
+      app.currentStep = 0;
+      app.activeDuelIdx = -1;
+      app.phase = 'IDLE';
+
+      if (app.data.timeline.length === 0) {
+        hideTitleScreen();
+        finishBattle(true);
+      } else if (skipTitle) {
+        hideTitleScreen();
+        app.playing = true;
+        startDuelAt(0);
+      } else {
+        // Stay on Age of War Title Screen until user clicks PLAY
+        showTitleScreen();
+      }
+    } catch (err) {
+      showFallbackOverlay();
+      console.error(err);
+    }
+  }
+
+  function showFallbackOverlay() {
+    app.titleOpen = true;
+    el('titleScreen').classList.add('show');
+    el('titleMatchup').style.display = 'none';
+    el('titleMenuStack').style.display = 'none';
+    el('fileFallbackBox').classList.add('show');
+  }
+
+  async function autoFetchOutput() {
+    try {
+      const resp = await fetch('./output.txt', { cache: 'no-store' });
+      if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+      const txt = await resp.text();
+      loadSimulationFromText(txt, false);
+    } catch (err) {
+      showFallbackOverlay();
+    }
+  }
+
+  function togglePlayPause(fromUserClick = true) {
+    if (!app.data) return;
+    if (app.titleOpen) { launchFromTitle(fromUserClick); return; }
+    if (app.phase === 'FINISHED') { loadSimulationFromText(app.data.rawText, true); return; }
+    app.playing = !app.playing;
+    if (app.playing && app.phase === 'IMPACT') {
+      if (app.activeDuelIdx + 1 < app.data.timeline.length) startDuelAt(app.activeDuelIdx + 1);
+      else finishBattle(true);
+    } else if (app.playing && app.phase === 'IDLE') {
+      startDuelAt(0);
+    } else {
+      updateAllUI(app.data.timeline[Math.max(0, app.activeDuelIdx)], app.phase === 'IMPACT');
+    }
+  }
+
+  // Title Screen Buttons (PLAY, GUIDE, LANGUAGE)
+  el('btnTitlePlay').addEventListener('click', () => launchFromTitle(true));
+  el('btnTitleGuide').addEventListener('click', () => el('guideModal').classList.add('show'));
+  el('btnTitleLang').addEventListener('click', () => toggleLanguage());
+
+  // Top Age of War Toolbar Buttons
+  el('btnTopMenu').addEventListener('click', () => {
+    if (!app.data) return;
+    clearTimeout(app.modalTimer);
+    el('resultModal').classList.remove('show');
+    if (app.phase === 'FINISHED') {
+      stage.clearFX(true);
+      stage.view.resultBanner = null;
+      reconstructStateAt(0);
+      app.currentStep = 0;
+      app.activeDuelIdx = -1;
+      app.phase = 'IDLE';
+    }
+    showTitleScreen();
+  });
+  el('btnTopGuide').addEventListener('click', () => el('guideModal').classList.add('show'));
+  el('btnTopLang').addEventListener('click', () => toggleLanguage());
+  el('btnCloseGuide').addEventListener('click', () => el('guideModal').classList.remove('show'));
+
+  el('btnSound').addEventListener('click', () => {
+    const on = audio.toggle();
+    el('soundTxt').textContent = on ? '🔊 SFX' : '🔇 SFX';
+    el('btnSound').classList.toggle('active', on);
+  });
+
+  el('btnReport').addEventListener('click', () => { populateResultModal(); el('resultModal').classList.add('show'); });
+  el('btnCloseModal').addEventListener('click', () => el('resultModal').classList.remove('show'));
+  el('btnModalReplay').addEventListener('click', () => { if (app.data) loadSimulationFromText(app.data.rawText, true); });
+
+  // Pause Ribbon & Transport Bar
+  el('btnPlayPause').addEventListener('click', () => togglePlayPause(true));
+  el('btnPauseResume').addEventListener('click', () => togglePlayPause(true));
+  el('btnPauseRestart').addEventListener('click', () => { if (app.data) loadSimulationFromText(app.data.rawText, true); });
+  el('battleCanvas').addEventListener('click', () => { if (app.data && !app.titleOpen && app.phase !== 'FINISHED') togglePlayPause(true); });
+
+  el('btnRestart').addEventListener('click', () => { if (app.data) loadSimulationFromText(app.data.rawText, true); });
+  el('btnPrev').addEventListener('click', () => { if (app.data) jumpToStep(app.currentStep - 1, true); });
+  el('btnNext').addEventListener('click', () => { if (app.data) jumpToStep(app.currentStep + 1, true); });
+  el('btnSkipEnd').addEventListener('click', () => {
+    if (!app.data) return;
+    hideTitleScreen();
+    jumpToStep(app.data.timeline.length, true);
+    populateResultModal();
+    el('resultModal').classList.add('show');
+  });
+
+  el('timelineSlider').addEventListener('input', e => jumpToStep(parseInt(e.target.value, 10), true));
+
+  document.querySelectorAll('.speed-strip .aow-slot-btn[data-speed]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.speed-strip .aow-slot-btn[data-speed]').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      app.speed = parseFloat(btn.dataset.speed);
+    });
+  });
+
+  document.querySelectorAll('.ledger-tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('.ledger-tab').forEach(t => t.classList.remove('active'));
+      tab.classList.add('active');
+      app.activeTab = tab.dataset.tab;
+      renderLedger();
+    });
+  });
+
+  // File Picker & Drag-Drop Fallback
+  const pickFile = () => el('fileInput').click();
+  el('btnUpload').addEventListener('click', pickFile);
+  el('btnFallbackPick').addEventListener('click', pickFile);
+  el('fileInput').addEventListener('change', e => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => loadSimulationFromText(String(reader.result || ''), false);
+    reader.readAsText(file);
+    e.target.value = '';
+  });
+
+  document.body.addEventListener('dragover', e => e.preventDefault());
+  document.body.addEventListener('drop', e => {
+    e.preventDefault();
+    const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => loadSimulationFromText(String(reader.result || ''), false);
+    reader.readAsText(file);
+  });
+
+  // Keyboard shortcuts
+  window.addEventListener('keydown', e => {
+    if (!app.data || e.target.tagName === 'INPUT') return;
+    if (e.key === 'Escape') {
+      el('guideModal').classList.remove('show');
+      el('resultModal').classList.remove('show');
+      return;
+    }
+    if (el('guideModal').classList.contains('show')) return;
+    if (e.code === 'Space') { e.preventDefault(); togglePlayPause(true); }
+    else if (e.code === 'ArrowLeft') { e.preventDefault(); jumpToStep(app.currentStep - 1, true); }
+    else if (e.code === 'ArrowRight') { e.preventDefault(); jumpToStep(app.currentStep + 1, true); }
+    else if (e.key === 'r' || e.key === 'R') { loadSimulationFromText(app.data.rawText, true); }
+    else if (e.key === 'm' || e.key === 'M') { el('btnSound').click(); }
+  });
+
+  // Initialize default English language, animation loop & auto-fetch output.txt
+  applyLanguage();
+  requestAnimationFrame(tick);
+  autoFetchOutput();
+})();
+</script>
+</body>
+</html>
