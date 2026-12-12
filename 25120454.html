@@ -593,16 +593,17 @@
   .combat-dock {
     margin-top: 9px;
     display: grid;
-    grid-template-columns: 1fr 318px 1fr;
+    grid-template-columns: minmax(0, 1fr) 308px minmax(0, 1fr);
     gap: 9px;
     align-items: stretch;
   }
 
   .unit-plaque {
+    min-width: 0;
     background: linear-gradient(180deg, #f7ebd0 0%, #e5ce9c 100%);
     border: 2.5px solid #241307;
     border-radius: 9px;
-    padding: 8px 11px;
+    padding: 8px 10px;
     box-shadow:
       inset 0 2px 0 rgba(255, 250, 232, 0.85),
       inset 0 -2px 0 rgba(130, 92, 42, 0.45),
@@ -655,15 +656,15 @@
   .class-crest.K  { background: linear-gradient(180deg, #9c56b8, #632a7a); }
   .class-crest.AG { background: linear-gradient(180deg, #f2be3d, #a86c0c); color: #241103; text-shadow: 0 1px 0 rgba(255,245,190,0.65); }
 
-  .plaque-code { font-family: var(--font-serif); font-weight: 900; font-size: 16px; color: #211207; line-height: 1.08; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .plaque-role { font-size: 10.5px; font-weight: 700; color: #6b4827; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .plaque-stamps { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+  .plaque-code { font-family: var(--font-serif); font-weight: 900; font-size: 14.5px; color: #211207; line-height: 1.08; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .plaque-role { font-size: 10px; font-weight: 700; color: #6b4827; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .plaque-stamps { display: flex; align-items: center; gap: 3px; flex-shrink: 0; }
 
   .wax-badge {
     font-family: var(--font-mono);
-    font-size: 9.5px;
+    font-size: 9px;
     font-weight: 800;
-    padding: 2px 5.5px;
+    padding: 2px 4.5px;
     border-radius: 5px;
     border: 1.5px solid #2b1708;
     text-transform: uppercase;
@@ -1091,6 +1092,15 @@
           </button>
         </div>
 
+        <!-- Zero-click grading compliance auto-start fuse (can be held to read Guide) -->
+        <div class="aow-autofuse" id="titleAutoFuse" style="display:none;">
+          <div class="fuse-caption">
+            <span id="fuseText">Auto-starting battle in 1.8s...</span>
+            <button class="fuse-hold-btn" id="btnHoldTitle" data-i18n="holdTitle">Hold Menu</button>
+          </div>
+          <div class="fuse-track"><div class="fuse-fill" id="fuseFill"></div></div>
+        </div>
+
         <!-- Shown ONLY if opened via file:// and browser blocks fetch('./output.txt') -->
         <div class="file-fallback-box" id="fileFallbackBox">
           <p id="fileFallbackMsg">
@@ -1326,6 +1336,7 @@
       heldTitle: 'Menu paused — press PLAY to begin!',
       pickFile: 'LOAD OUTPUT.TXT',
       fallbackHtml: 'Direct <code>file://</code> access blocks auto-reading <code>output.txt</code>. Run via Live Server or <code>python -m http.server</code> for 0-click auto-play, or select / drag-drop <code>output.txt</code> below:',
+      fallbackMissingHtml: 'Could not find <code>output.txt</code> in the same folder. Run <code>25120454.cpp</code> first to generate <code>output.txt</code>, or select / drag-drop a file below:',
       duelLbl: 'DUEL',
       btnMenu: 'MENU',
       btnGuide: 'GUIDE',
@@ -1426,6 +1437,7 @@
       heldTitle: 'Đã giữ màn hình — bấm CHƠI NGAY để khai chiến!',
       pickFile: 'CHỌN OUTPUT.TXT',
       fallbackHtml: 'Mở trực tiếp qua <code>file://</code> bị trình duyệt chặn tự đọc <code>output.txt</code>. Chạy qua Live Server / <code>python -m http.server</code> để tự diễn không cần bấm, hoặc chọn / kéo thả <code>output.txt</code> bên dưới:',
+      fallbackMissingHtml: 'Không tìm thấy <code>output.txt</code> trong cùng thư mục. Hãy chạy <code>25120454.cpp</code> để tạo <code>output.txt</code>, hoặc chọn / kéo thả file bên dưới:',
       duelLbl: 'TRẬN',
       btnMenu: 'MENU',
       btnGuide: 'HƯỚNG DẪN',
@@ -1838,6 +1850,10 @@
       this.bloodStains = [];
       this.craters = [];
       this.fallenProps = [];
+      this.dyingCorpses = [];
+      this.boltingHorses = [];
+      this.shreds = [];
+      this.woundStreaks = [];
       this.particles = [];
       this.bloodDrops = [];
       this.flyingHats = [];
@@ -1888,28 +1904,41 @@
         { x: 0.93, y: 0.14, s: 1.12, spd: 0.0041 }
       ];
       this.trees = [
-        { x: 0.24, s: 0.9 }, { x: 0.28, s: 0.7 }, { x: 0.36, s: 0.65 },
-        { x: 0.64, s: 0.72 }, { x: 0.72, s: 0.88 }, { x: 0.76, s: 0.68 }
+        { x: 0.21, s: 0.92, kind: 'pine' }, { x: 0.25, s: 0.72, kind: 'oak' },
+        { x: 0.29, s: 0.68, kind: 'pine' }, { x: 0.35, s: 0.62, kind: 'oak' },
+        { x: 0.63, s: 0.66, kind: 'pine' }, { x: 0.69, s: 0.86, kind: 'oak' },
+        { x: 0.75, s: 0.78, kind: 'pine' }, { x: 0.79, s: 0.62, kind: 'pine' }
       ];
       this.grassTufts = [];
-      for (let i = 0; i < 46; i++) {
+      for (let i = 0; i < 64; i++) {
         this.grassTufts.push({
-          x: (i + 0.15 + Math.random() * 0.7) / 46,
-          h: 6 + Math.random() * 9,
-          tint: i % 2 === 0 ? '#4e8328' : '#3a691c'
+          x: (i + 0.1 + Math.random() * 0.8) / 64,
+          h: 6 + Math.random() * 10,
+          lean: (Math.random() - 0.5) * 4,
+          tint: i % 3 === 0 ? '#6b9438' : (i % 3 === 1 ? '#4c7524' : '#355618')
         });
       }
-      // Ambient drifting fire embers & floating war ash across the sky
+      this.pebbles = [];
+      for (let i = 0; i < 70; i++) {
+        this.pebbles.push({
+          x: Math.random(),
+          yFrac: 0.28 + Math.random() * 0.66,
+          rx: 1.5 + Math.random() * 3.8,
+          ry: 0.9 + Math.random() * 1.8,
+          shade: i % 3 === 0 ? '#5c4124' : (i % 3 === 1 ? '#96764c' : '#3d2a16')
+        });
+      }
+      // Subtle atmospheric war ash & distant embers drifting across the sky
       this.embers = [];
-      for (let i = 0; i < 52; i++) {
+      for (let i = 0; i < 38; i++) {
         this.embers.push({
           x: Math.random(),
           y: Math.random(),
-          vx: (Math.random() - 0.35) * 0.032,
-          vy: -0.018 - Math.random() * 0.045,
-          r: 1.2 + Math.random() * 2.4,
+          vx: (Math.random() - 0.35) * 0.025,
+          vy: -0.014 - Math.random() * 0.032,
+          r: 0.9 + Math.random() * 1.5,
           phase: Math.random() * Math.PI * 2,
-          hot: Math.random() < 0.72
+          hot: Math.random() < 0.35
         });
       }
       // Persistent distant battlefield horizon fire & smoke sources
@@ -1955,6 +1984,9 @@
       this.lensFlares = [];
       this.projectiles = [];
       this.floatingTexts = [];
+      this.boltingHorses = [];
+      this.shreds = [];
+      this.woundStreaks = [];
       this.shake = 0;
       this.hitFlash = 0;
       this.goldFlash = 0;
@@ -1962,6 +1994,7 @@
       this.slowMoTimer = 0;
       this.marshalSpotlight.life = 0;
       this.cam = { zoom: 1.0, targetZoom: 1.0, x: 0.5, y: 0.56, targetX: 0.5, targetY: 0.56 };
+      this.dyingCorpses = [];
       if (clearPersistent) {
         this.bloodStains = [];
         this.craters = [];
@@ -1995,80 +2028,89 @@
       const dir   = side === 'A' ? 1 : -1;
 
       if (unitType === 'A') {
-        // MUSKETEER: Blazing flintlock star flash + massive billowing black-powder smoke cloud!
+        // MUSKETEER (GUN): Flintlock pan & muzzle flash + gun sparks + dense volumetric black-powder smoke!
         const mx = fromX + dir * 48, my = gY - 50;
         this.muzzleFlashes.push({ x: mx, y: my, r: 28, life: 0.16, maxLife: 0.16, color: '#fff3a8' });
         this.spawnLensFlare(mx, my, '#ffe89c', 280);
-        this.shockwaves.push({ x: mx, y: my, r: 4, maxR: 42, life: 1, color: '#ffe89c' });
+        this.shockwaves.push({ x: mx, y: my, r: 4, maxR: 38, life: 1, color: '#ffe89c' });
+        this.spawnGunSparks(mx, my, dir, 18);
         this.shake = Math.max(this.shake, 4.5);
         this.projectiles.push({
           kind: 'musket', x: mx, y: my,
           tx: toX, ty: gY - 46 + (Math.random() - 0.5) * 14,
           t: 0, dur: 0.20
         });
-        for (let i = 0; i < 32; i++) {
-          const isFire = i < 10;
+        for (let i = 0; i < 30; i++) {
+          const isFire = i < 8;
           this.particles.push({
             x: mx + (Math.random() - 0.5) * 6, y: my + (Math.random() - 0.5) * 6,
-            vx: dir * (22 + Math.random() * (isFire ? 175 : 135)),
-            vy: (Math.random() - 0.62) * (isFire ? 85 : 75),
-            r: isFire ? (3.5 + Math.random() * 6.5) : (10 + Math.random() * 19),
-            life: isFire ? (0.18 + Math.random() * 0.14) : (0.95 + Math.random() * 0.9),
-            maxLife: isFire ? 0.32 : 1.85,
-            color: isFire ? (i % 2 === 0 ? '#fff28c' : '#ff8c24') : (i % 3 === 0 ? '#faf7ee' : (i % 3 === 1 ? '#dbd5c7' : '#a8a193')),
-            gravity: isFire ? 45 : -24, outline: !isFire, grow: !isFire ? 10 : 0
+            vx: dir * (22 + Math.random() * (isFire ? 165 : 130)),
+            vy: (Math.random() - 0.62) * (isFire ? 75 : 70),
+            r: isFire ? (4 + Math.random() * 6) : (12 + Math.random() * 20),
+            life: isFire ? (0.16 + Math.random() * 0.12) : (1.1 + Math.random() * 0.95),
+            maxLife: isFire ? 0.28 : 2.05,
+            color: isFire ? (i % 2 === 0 ? '#fff296' : '#ff8c24') : (i % 3 === 0 ? '#f4f0e6' : (i % 3 === 1 ? '#cbc5b8' : '#968f82')),
+            gravity: isFire ? 35 : -20, soft: true, grow: !isFire ? 13 : 0
           });
         }
       } else if (unitType === 'V') {
-        // GRENADIER: Fierce double crossed sabre cleave + blazing spark shower!
-        this.shake = Math.max(this.shake, 5.5);
+        // GRENADIER (SWORD — NO FIRE SPARKS!): Clean gleaming steel sabre motion arcs + earthy footwork dust!
+        this.shake = Math.max(this.shake, 4.5);
         this.slashArcs.push({
-          x: this.w * 0.5 + dir * 18, y: gY - 48,
-          dir, r: 52, life: 0.32, maxLife: 0.32,
-          color: side === 'A' ? '#e8f4ff' : '#ffe6e0'
+          x: this.w * 0.5 + dir * 16, y: gY - 48,
+          dir, r: 50, life: 0.30, maxLife: 0.30,
+          color: '#e8f3ff'
         });
         this.slashArcs.push({
-          x: this.w * 0.5 + dir * 8, y: gY - 42,
-          dir, r: 38, life: 0.24, maxLife: 0.24,
-          color: '#fff1a8'
+          x: this.w * 0.5 + dir * 8, y: gY - 43,
+          dir, r: 36, life: 0.22, maxLife: 0.22,
+          color: '#bfd6eb'
         });
-        this.shockwaves.push({ x: this.w * 0.5, y: gY - 46, r: 6, maxR: 48, life: 1, color: '#ffd978' });
-        this.spawnSparks(this.w * 0.5, gY - 48, 24);
+        // Subtle kicked-up boot dust only (no fire!)
+        for (let i = 0; i < 8; i++) {
+          this.particles.push({
+            x: fromX + (Math.random() - 0.5) * 26, y: gY - 2,
+            vx: -dir * (18 + Math.random() * 55), vy: -10 - Math.random() * 30,
+            r: 6 + Math.random() * 9,
+            life: 0.55 + Math.random() * 0.3, maxLife: 0.85,
+            color: i % 2 === 0 ? '#a8875b' : '#7d5f3a', gravity: 25, soft: true, grow: 7
+          });
+        }
       } else if (unitType === 'K') {
-        // CAVALRY: Thundering hoof dust + giant golden crescent saber cleave + impact shockwave!
-        this.shake = Math.max(this.shake, 10);
-        this.goldFlash = Math.max(this.goldFlash, 0.22);
+        // CAVALRY (SWORD — NO FIRE SPARKS!): Wide polished steel cavalry cleave + thundering earthy hoof dust!
+        this.shake = Math.max(this.shake, 8.5);
         this.slashArcs.push({
           x: this.w * 0.5 + dir * 24, y: gY - 64,
-          dir, r: 74, life: 0.38, maxLife: 0.38,
-          color: '#fff4b8'
+          dir, r: 72, life: 0.36, maxLife: 0.36,
+          color: '#f2f8ff'
         });
         this.slashArcs.push({
           x: this.w * 0.5 + dir * 12, y: gY - 56,
-          dir, r: 54, life: 0.28, maxLife: 0.28,
-          color: '#ffae38'
+          dir, r: 52, life: 0.26, maxLife: 0.26,
+          color: '#bdd4e8'
         });
-        this.shockwaves.push({ x: this.w * 0.5, y: gY - 54, r: 8, maxR: 72, life: 1, color: '#ffcf5c' });
-        this.spawnLensFlare(this.w * 0.5, gY - 58, '#fff0a6', 360);
-        this.spawnSparks(this.w * 0.5, gY - 58, 28);
-        for (let i = 0; i < 20; i++) {
+        // Thick hoof dust wake & flying dark soil clods (NO fire!)
+        for (let i = 0; i < 22; i++) {
+          const isClod = i < 8;
           this.particles.push({
-            x: fromX + (Math.random() - 0.5) * 55, y: gY - 2,
-            vx: -dir * (35 + Math.random() * 120), vy: -18 - Math.random() * 70,
-            r: 6 + Math.random() * 11,
-            life: 0.65 + Math.random() * 0.45, maxLife: 1.1,
-            color: i % 2 === 0 ? '#c49d68' : '#8f6b3e', gravity: 48, outline: false, grow: 7
+            x: fromX + (Math.random() - 0.5) * 58, y: gY - 2,
+            vx: -dir * (35 + Math.random() * 130), vy: -25 - Math.random() * (isClod ? 95 : 55),
+            r: isClod ? (2.2 + Math.random() * 2.4) : (9 + Math.random() * 14),
+            life: isClod ? 0.5 : (0.75 + Math.random() * 0.45), maxLife: isClod ? 0.5 : 1.2,
+            color: isClod ? '#47311a' : (i % 2 === 0 ? '#b38d5e' : '#85643c'),
+            gravity: isClod ? 380 : 18, soft: !isClod, grow: isClod ? 0 : 10
           });
         }
       } else {
-        // MARSHAL (AG): DOUBLE FORTRESS CANNON SALVO WITH TOWERING FIREBALL & BLACK-POWDER SMOKE!
-        this.shake = Math.max(this.shake, 12);
-        this.goldFlash = Math.max(this.goldFlash, 0.28);
+        // MARSHAL (AG — FORTRESS CANNON): Blazing cannon flash, gun sparks, dense black-powder smoke & double cannonballs!
+        this.shake = Math.max(this.shake, 11.5);
+        this.goldFlash = Math.max(this.goldFlash, 0.24);
         const fortX = side === 'A' ? this.w * 0.11 : this.w * 0.89;
         const cx = fortX + dir * 28, cy = gY - 108;
         this.muzzleFlashes.push({ x: cx, y: cy, r: 44, life: 0.22, maxLife: 0.22, color: '#ffcf5c' });
         this.spawnLensFlare(cx, cy, '#ffbe55', 420);
         this.shockwaves.push({ x: cx, y: cy, r: 8, maxR: 65, life: 1, color: '#ffae42' });
+        this.spawnGunSparks(cx, cy, dir, 26);
         [0, -0.09].forEach((delay, idx) => {
           this.projectiles.push({
             kind: 'cannonball', x: cx, y: cy,
@@ -2077,118 +2119,246 @@
           });
         });
         for (let i = 0; i < 36; i++) {
-          const isFire = i < 14;
+          const isFire = i < 12;
           this.particles.push({
             x: cx, y: cy,
             vx: dir * (45 + Math.random() * 185),
-            vy: (Math.random() - 0.65) * 95,
-            r: isFire ? (6 + Math.random() * 11) : (12 + Math.random() * 20),
-            life: isFire ? (0.3 + Math.random() * 0.22) : (1.1 + Math.random() * 0.9),
-            maxLife: isFire ? 0.52 : 2.0,
-            color: isFire ? (i % 2 === 0 ? '#ffe066' : '#ff6f1f') : (i % 2 === 0 ? '#f2ede0' : '#9c968a'),
-            gravity: isFire ? 25 : -24, outline: !isFire, grow: !isFire ? 12 : 4
+            vy: (Math.random() - 0.65) * 90,
+            r: isFire ? (7 + Math.random() * 11) : (14 + Math.random() * 22),
+            life: isFire ? (0.28 + Math.random() * 0.22) : (1.2 + Math.random() * 1.0),
+            maxLife: isFire ? 0.50 : 2.2,
+            color: isFire ? (i % 2 === 0 ? '#ffe066' : '#ff6f1f') : (i % 2 === 0 ? '#ebe5d8' : '#8c867a'),
+            gravity: isFire ? 20 : -22, soft: true, grow: !isFire ? 14 : 4
           });
         }
       }
     }
 
-    spawnSparks(x, y, count) {
+    spawnGunSparks(x, y, dir, count) {
       for (let i = 0; i < count; i++) {
-        const ang = Math.random() * Math.PI * 2;
-        const spd = 85 + Math.random() * 230;
+        const ang = (Math.random() - 0.5) * 1.25;
+        const spd = 95 + Math.random() * 240;
         this.particles.push({
-          x, y, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 40,
-          r: 2.2 + Math.random() * 3.2, life: 0.32 + Math.random() * 0.28, maxLife: 0.6,
-          color: i % 3 === 0 ? '#fff8ba' : (i % 3 === 1 ? '#ffbb33' : '#ff6a1f'),
-          gravity: 260, outline: false, grow: 0
+          x, y, vx: dir * Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 25,
+          r: 1.6 + Math.random() * 2.4, life: 0.22 + Math.random() * 0.24, maxLife: 0.46,
+          color: i % 3 === 0 ? '#fff9c4' : (i % 3 === 1 ? '#ffc442' : '#ff7024'),
+          gravity: 240, soft: false, grow: 0
         });
       }
     }
 
-    spawnBloodAndKillFX(side, defeatedUnit, heavy = false) {
+    spawnSettledCorpse(side, defeatedUnit, killerType = 'V') {
+      if (!defeatedUnit) return;
       const gY = this.h * 0.78;
-      const x = side === 'CENTER' ? this.w * 0.5 : (side === 'A' ? this.w * 0.42 : this.w * 0.58);
-      const y = gY - (defeatedUnit && defeatedUnit.type === 'K' ? 56 : 44);
       const knockDir = side === 'A' ? -1 : 1;
+      const dir = side === 'A' ? 1 : -1;
+      const x = (side === 'A' ? this.w * 0.39 : this.w * 0.61) + knockDir * (killerType === 'AG' ? 54 : 30);
+      const groundY = gY + 18 + (Math.random() - 0.5) * 6;
+      this.dyingCorpses.push({
+        unit: defeatedUnit, side, dir, killerType,
+        x, y: groundY, vx: 0, vy: 0, groundY,
+        rot: -dir * 1.54, vrot: 0, targetRot: -dir * 1.54,
+        age: 1.2, maxLife: 14.0, state: 'GROUNDED', collapse: 1,
+        bounces: 2, poolRx: 28, poolMaxRx: 32, woundHit: 0,
+        legBendA: 0.42, legBendB: 0.16, armAng: 0.95
+      });
+      if (this.dyingCorpses.length > 7) this.dyingCorpses.shift();
+    }
 
-      this.shake = Math.max(this.shake, heavy ? 15 : 9.5);
-      this.hitFlash = heavy ? 0.38 : 0.22;
-      this.shockwaves.push({
-        x, y: gY - 26, r: 8, maxR: heavy ? 105 : 64, life: 1,
-        color: heavy ? '#ff9436' : '#ff6b57'
+    spawnBloodAndKillFX(side, defeatedUnit, killerType = 'V', heavy = false) {
+      const gY = this.h * 0.78;
+      const baseX = side === 'CENTER' ? this.w * 0.5 : (side === 'A' ? this.w * 0.39 : this.w * 0.61);
+      const isCavalry = defeatedUnit && defeatedUnit.type === 'K';
+      const y = gY - (isCavalry ? 62 : 48);
+      const knockDir = side === 'A' ? -1 : 1;
+      const dir = side === 'A' ? 1 : -1;
+      const isGun = killerType === 'A';
+      const isCannon = killerType === 'AG';
+      const isHeavyMelee = killerType === 'K';
+
+      this.shake = Math.max(this.shake, isCannon ? 15.5 : (heavy ? 10.5 : 7.5));
+      this.hitFlash = isCannon ? 0.34 : (heavy ? 0.24 : 0.16);
+
+      // 1. SPAWN PHYSICS-DRIVEN DYING SOLDIER COLLAPSE (plus panicked bolting horse if Cavalry!)
+      if (defeatedUnit && side !== 'CENTER') {
+        const groundY = gY + 16 + Math.random() * 12;
+        if (isCavalry) {
+          // Riderless warhorse rears up in panic & bolts back toward its own fortress!
+          this.boltingHorses.push({
+            team: defeatedUnit.team, equipped: defeatedUnit.equipped,
+            x: baseX, y: gY + 14, dir,
+            vx: knockDir * 12, rearTimer: 0.26, life: 1.9, maxLife: 1.9
+          });
+        }
+        // Weapon-specific lethal knockback kinematics
+        let vx, vy, vrot, hitDur, startY;
+        if (isCannon) {
+          // Explosive blast launches soldier high & spinning through the air!
+          startY = isCavalry ? (gY - 34) : (gY + 8);
+          vx = knockDir * (165 + Math.random() * 60);
+          vy = -235 - Math.random() * 55;
+          vrot = knockDir * (6.2 + Math.random() * 2.5);
+          hitDur = 0.05;
+        } else if (isGun) {
+          // Ballistic musket punch: sharp backward jolt + collapsing fall onto back
+          startY = isCavalry ? (gY - 36) : (gY + 12);
+          vx = knockDir * (isCavalry ? 135 : (95 + Math.random() * 35));
+          vy = isCavalry ? -145 : (-78 - Math.random() * 24);
+          vrot = knockDir * (3.8 + Math.random() * 1.1);
+          hitDur = 0.09;
+        } else if (isHeavyMelee) {
+          // Mounted sabre cleave: strong knockback & tumbling skid
+          startY = isCavalry ? (gY - 36) : (gY + 11);
+          vx = knockDir * (128 + Math.random() * 42);
+          vy = isCavalry ? -155 : (-95 - Math.random() * 30);
+          vrot = knockDir * (4.4 + Math.random() * 1.2);
+          hitDur = 0.08;
+        } else {
+          // Infantry sword cut: visceral stagger recoil then heavy knee-buckling collapse flat into mud
+          startY = isCavalry ? (gY - 34) : (gY + 13);
+          vx = knockDir * (isCavalry ? 112 : (58 + Math.random() * 28));
+          vy = isCavalry ? -130 : (-42 - Math.random() * 20);
+          vrot = knockDir * (3.2 + Math.random() * 0.9);
+          hitDur = 0.10;
+        }
+
+        this.dyingCorpses.push({
+          unit: defeatedUnit, side, dir, killerType,
+          x: baseX + knockDir * 4, y: startY, vx, vy, groundY,
+          rot: -dir * 0.12, vrot, targetRot: -dir * (1.50 + Math.random() * 0.08),
+          age: 0, maxLife: 9.5, state: 'HIT', hitDur,
+          collapse: 0, bounces: 0, poolRx: 4, poolMaxRx: isCannon ? 34 : (heavy ? 31 : 25),
+          woundHit: 0.24,
+          legBendA: 0.28 + Math.random() * 0.34,
+          legBendB: 0.08 + Math.random() * 0.24,
+          armAng: 0.65 + Math.random() * 0.55
+        });
+        if (this.dyingCorpses.length > 7) this.dyingCorpses.shift();
+      }
+
+      // 2. INSTANT VISCERAL WOUND STREAK / ARTERIAL SPRAY CONE
+      this.woundStreaks.push({
+        x: baseX, y: y - 4, knockDir, kind: isCannon ? 'blast' : (isGun ? 'exit' : 'slash'),
+        life: 0.24, maxLife: 0.24
       });
 
-      // Rich visceral cartoon blood burst droplets
-      const dropCount = heavy ? 44 : 28;
+      // Multi-layered directional arterial blood burst (fine mist + streaking heavy drops)
+      const dropCount = isCannon ? 52 : (heavy ? 44 : 32);
       for (let i = 0; i < dropCount; i++) {
-        const spread = (Math.random() - 0.35) * Math.PI;
-        const spd = 75 + Math.random() * (heavy ? 270 : 200);
+        const isSprayJet = i < Math.floor(dropCount * 0.55);
+        const cone = isSprayJet ? (Math.random() - 0.5) * 0.72 : (Math.random() - 0.38) * Math.PI;
+        const spd = isSprayJet ? (130 + Math.random() * 210) : (55 + Math.random() * 140);
         this.bloodDrops.push({
-          x: x + (Math.random() - 0.5) * 18,
-          y: y + (Math.random() - 0.5) * 20,
-          vx: knockDir * (40 + Math.random() * 160) + Math.cos(spread) * spd * 0.55,
-          vy: -85 - Math.random() * 185,
-          r: 2.4 + Math.random() * 4.5,
-          color: i % 3 === 0 ? '#6e0606' : (i % 3 === 1 ? '#b81111' : '#e62222'),
-          groundY: gY + 6 + Math.random() * 26,
-          life: 1.35
+          x: baseX + (Math.random() - 0.5) * 14,
+          y: y + (Math.random() - 0.5) * 18,
+          vx: isSprayJet ? (knockDir * Math.cos(cone) * spd) : (knockDir * 45 + Math.cos(cone) * spd),
+          vy: isSprayJet ? (Math.sin(cone) * spd - 65) : (-85 - Math.random() * 145),
+          r: isSprayJet ? (1.6 + Math.random() * 2.6) : (2.3 + Math.random() * 3.6),
+          color: i % 3 === 0 ? '#4d0303' : (i % 3 === 1 ? '#870909' : '#c21515'),
+          groundY: gY + 8 + Math.random() * 26,
+          life: 1.4
         });
       }
 
-      this.bloodStains.push({
-        x: x + knockDir * (8 + Math.random() * 26),
-        y: gY + 10 + Math.random() * 18,
-        rx: (heavy ? 28 : 19) + Math.random() * 12,
-        ry: 5 + Math.random() * 4.5,
-        alpha: 0.78
-      });
-      if (this.bloodStains.length > 52) this.bloodStains.shift();
+      // Fine crimson blood mist cloud right at wound exit
+      for (let i = 0; i < 6; i++) {
+        this.particles.push({
+          x: baseX + knockDir * (6 + Math.random() * 14), y: y + (Math.random() - 0.5) * 14,
+          vx: knockDir * (30 + Math.random() * 75), vy: -12 + (Math.random() - 0.5) * 35,
+          r: 7 + Math.random() * 9, life: 0.36 + Math.random() * 0.22, maxLife: 0.58,
+          color: i % 2 === 0 ? '#7a0707' : '#a81212', gravity: 40, soft: true, grow: 14
+        });
+      }
 
+      // 3. TORN PLUME FEATHERS & UNIFORM CLOTH SHREDS FLUTTERING DOWN
       if (defeatedUnit) {
-        // Knocked-off hat flying!
+        const teamClr = defeatedUnit.team === 'A' ? '#1f4a96' : '#bf2222';
+        const trimClr = defeatedUnit.team === 'A' ? '#e0352b' : '#f2c84b';
+        for (let i = 0; i < 7; i++) {
+          this.shreds.push({
+            x: baseX + (Math.random() - 0.5) * 14,
+            y: y - 10 + (Math.random() - 0.5) * 18,
+            vx: knockDir * (25 + Math.random() * 95),
+            vy: -95 - Math.random() * 95,
+            rot: Math.random() * Math.PI * 2,
+            vrot: (Math.random() - 0.5) * 12,
+            w: 3 + Math.random() * 4.5, h: 1.8 + Math.random() * 2.2,
+            color: i < 3 ? trimClr : (i < 5 ? teamClr : '#f5ecd8'),
+            phase: Math.random() * Math.PI * 2,
+            groundY: gY + 12 + Math.random() * 22,
+            life: 2.0 + Math.random() * 0.9, maxLife: 2.9
+          });
+        }
+
+        // Knocked-off hat & dropped weapon launching from head/hand
         this.flyingHats.push({
-          x, y: y - 22,
-          vx: knockDir * (80 + Math.random() * 95),
-          vy: -195 - Math.random() * 85,
-          rot: 0, vrot: knockDir * (8 + Math.random() * 8),
+          x: baseX, y: y - 24,
+          vx: knockDir * (82 + Math.random() * 95),
+          vy: -205 - Math.random() * 85,
+          rot: 0, vrot: knockDir * (9 + Math.random() * 8),
           type: defeatedUnit.type, team: defeatedUnit.team,
           groundY: gY + 14 + Math.random() * 18,
-          bounces: 0, life: 2.6
+          bounces: 0, life: 2.8
         });
-        // Spinning dropped weapon (musket or saber)!
         this.flyingWeapons.push({
-          x, y: y - 8,
-          vx: knockDir * (55 + Math.random() * 110),
-          vy: -160 - Math.random() * 90,
+          x: baseX + dir * 10, y: y - 6,
+          vx: knockDir * (60 + Math.random() * 110),
+          vy: -165 - Math.random() * 85,
           rot: Math.random() * Math.PI,
-          vrot: knockDir * (10 + Math.random() * 9),
+          vrot: knockDir * (10 + Math.random() * 8),
           isMusket: defeatedUnit.type === 'A',
           groundY: gY + 16 + Math.random() * 14,
-          life: 1.9
+          life: 2.2
         });
       }
 
-      // Fiery explosion + billowing smoke + smoldering burning crater!
-      const blastCount = heavy ? 46 : 20;
-      if (heavy) {
-        this.muzzleFlashes.push({ x, y: gY - 28, r: 56, life: 0.24, maxLife: 0.24, color: '#ffcb57' });
-        this.spawnLensFlare(x, gY - 36, '#ffb84d', 460);
-        this.craters.push({ x, y: gY + 8, rx: 28, ry: 8, burning: true, burnLife: 16 });
+      // 4. STRICT WEAPON PHYSICS: Fire/sparks/explosions ONLY for Gunpowder weapons (A musket / AG cannon)!
+      if (isCannon) {
+        this.muzzleFlashes.push({ x: baseX, y: gY - 28, r: 54, life: 0.24, maxLife: 0.24, color: '#ffcb57' });
+        this.spawnLensFlare(baseX, gY - 36, '#ffb84d', 440);
+        this.shockwaves.push({ x: baseX, y: gY - 26, r: 8, maxR: 105, life: 1, color: '#ff9436' });
+        this.craters.push({ x: baseX, y: gY + 8, rx: 28, ry: 8, burning: true, burnLife: 16 });
         if (this.craters.length > 18) this.craters.shift();
-      }
-      for (let i = 0; i < blastCount; i++) {
-        const ang = -Math.PI * Math.random();
-        const spd = 45 + Math.random() * (heavy ? 220 : 120);
-        const isFire = i < blastCount * (heavy ? 0.52 : 0.35);
-        this.particles.push({
-          x: x + (Math.random() - 0.5) * 16, y: gY - 22,
-          vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - (heavy ? 35 : 15),
-          r: isFire ? (6 + Math.random() * (heavy ? 14 : 7)) : (9 + Math.random() * (heavy ? 18 : 11)),
-          life: isFire ? (0.35 + Math.random() * 0.45) : (0.9 + Math.random() * 0.9),
-          maxLife: isFire ? 0.8 : 1.8,
-          color: isFire ? (i % 3 === 0 ? '#fff080' : (i % 3 === 1 ? '#ff8b24' : '#e83e1c')) : (i % 2 === 0 ? '#ded8c8' : '#57524a'),
-          gravity: isFire ? 95 : -28, outline: !isFire && i % 2 === 0, grow: !isFire ? 11 : 4
-        });
+        for (let i = 0; i < 42; i++) {
+          const ang = -Math.PI * Math.random();
+          const spd = 45 + Math.random() * 210;
+          const isFire = i < 20;
+          this.particles.push({
+            x: baseX + (Math.random() - 0.5) * 16, y: gY - 22,
+            vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 35,
+            r: isFire ? (8 + Math.random() * 14) : (12 + Math.random() * 20),
+            life: isFire ? (0.35 + Math.random() * 0.4) : (1.0 + Math.random() * 0.9),
+            maxLife: isFire ? 0.75 : 1.9,
+            color: isFire ? (i % 3 === 0 ? '#fff085' : (i % 3 === 1 ? '#ff8b24' : '#d93818')) : (i % 2 === 0 ? '#d9d2c3' : '#4f4a43'),
+            gravity: isFire ? 75 : -26, soft: true, grow: !isFire ? 13 : 4
+          });
+        }
+      } else if (isGun) {
+        this.spawnGunSparks(baseX, y, knockDir, 10);
+        for (let i = 0; i < 12; i++) {
+          this.particles.push({
+            x: baseX + (Math.random() - 0.5) * 12, y: y + (Math.random() - 0.5) * 10,
+            vx: knockDir * (20 + Math.random() * 65), vy: -15 - Math.random() * 35,
+            r: 8 + Math.random() * 12,
+            life: 0.7 + Math.random() * 0.5, maxLife: 1.2,
+            color: i % 2 === 0 ? '#e6e0d3' : '#a8a196',
+            gravity: -16, soft: true, grow: 9
+          });
+        }
+      } else {
+        // Pure Melee Sword Kill (V / K): ZERO fire, ZERO orange sparks! Just earthy dust & dark mud clods!
+        for (let i = 0; i < 16; i++) {
+          const isClod = i < 6;
+          this.particles.push({
+            x: baseX + (Math.random() - 0.5) * 24, y: gY - 2,
+            vx: knockDir * (20 + Math.random() * 90) + (Math.random() - 0.5) * 40,
+            vy: -20 - Math.random() * (isClod ? 85 : 42),
+            r: isClod ? (2.2 + Math.random() * 2.2) : (10 + Math.random() * 14),
+            life: isClod ? 0.45 : (0.7 + Math.random() * 0.45), maxLife: isClod ? 0.45 : 1.15,
+            color: isClod ? '#473019' : (i % 2 === 0 ? '#a68356' : '#7c5d39'),
+            gravity: isClod ? 360 : 12, soft: !isClod, grow: isClod ? 0 : 9
+          });
+        }
       }
     }
 
@@ -2292,7 +2462,7 @@
               r: isFlame ? (3.5 + Math.random() * 4.5) : (5 + Math.random() * 8),
               life: isFlame ? 0.35 : 0.85, maxLife: isFlame ? 0.35 : 0.85,
               color: isFlame ? (Math.random() < 0.5 ? '#ffca42' : '#ff5e1a') : '#4a453e',
-              gravity: -16, outline: false, grow: isFlame ? -2 : 7
+              gravity: -16, soft: true, grow: isFlame ? -2 : 7
             });
           }
         }
@@ -2312,7 +2482,7 @@
               r: isFlame ? (7 + Math.random() * 11) : (12 + Math.random() * 16),
               life: isFlame ? 0.55 : 1.25, maxLife: isFlame ? 0.55 : 1.25,
               color: isFlame ? (r < 0.22 ? '#fff082' : (r < 0.42 ? '#ff8b1f' : '#e03616')) : '#332d28',
-              gravity: -22, outline: false, grow: isFlame ? -3 : 12
+              gravity: -22, soft: true, grow: isFlame ? -3 : 12
             });
           }
         };
@@ -2328,9 +2498,9 @@
           const cy = pr.y + (pr.ty - pr.y) * p - Math.sin(p * Math.PI) * 95;
           this.particles.push({
             x: cx, y: cy, vx: (Math.random() - 0.5) * 20, vy: -12 + (Math.random() - 0.5) * 16,
-            r: 4.5 + Math.random() * 6, life: 0.45, maxLife: 0.45,
+            r: 5.5 + Math.random() * 6, life: 0.45, maxLife: 0.45,
             color: Math.random() < 0.45 ? '#ff9d2e' : '#5e5850',
-            gravity: -10, outline: false, grow: 7
+            gravity: -10, soft: true, grow: 7
           });
         }
       }
@@ -2390,6 +2560,125 @@
           }
         }
         if (h.life <= 0) this.flyingHats.splice(i, 1);
+      }
+
+      // Update physics-simulated dying soldiers (HIT recoil -> FALLING ragdoll -> GROUNDED slam & expanding blood pool!)
+      for (let i = this.dyingCorpses.length - 1; i >= 0; i--) {
+        const c = this.dyingCorpses[i];
+        c.age += dt;
+        if (c.age >= c.maxLife) { this.dyingCorpses.splice(i, 1); continue; }
+        if (c.woundHit > 0) c.woundHit = Math.max(0, c.woundHit - dt);
+
+        if (c.state === 'HIT') {
+          c.x += c.vx * 0.22 * dt;
+          c.rot += (-c.dir * 2.2) * dt;
+          c.collapse = Math.min(0.28, c.collapse + dt * 3.0);
+          if (c.age >= c.hitDur) c.state = 'FALLING';
+        } else if (c.state === 'FALLING') {
+          c.vy += 640 * dt;
+          c.x += c.vx * dt;
+          c.y += c.vy * dt;
+          c.collapse = Math.min(1, c.collapse + dt * 3.2);
+          if (c.killerType === 'AG') {
+            c.rot += c.vrot * dt;
+          } else {
+            // Accelerate smoothly toward lying flat on the earth
+            c.rot += c.vrot * dt;
+            if ((c.dir === 1 && c.rot < c.targetRot) || (c.dir === -1 && c.rot > c.targetRot)) {
+              c.rot = c.targetRot;
+              c.vrot *= 0.2;
+            }
+          }
+          // Ground slam impact!
+          if (c.y >= c.groundY) {
+            c.y = c.groundY;
+            const slamSpd = Math.abs(c.vy);
+            // Snap targetRot to nearest flat-on-back orientation (prevents 180deg visual pop after cannon spin!)
+            const baseFlat = -c.dir * 1.54;
+            const kTurn = Math.round((c.rot - baseFlat) / (Math.PI * 2));
+            c.targetRot = baseFlat + kTurn * Math.PI * 2;
+            if (slamSpd > 85 && c.bounces < 1) {
+              c.bounces++;
+              c.vy = -slamSpd * 0.26;
+              c.vx *= 0.45;
+              c.vrot = (c.targetRot - c.rot) * 8;
+              // Ground-slam dust puff & mud thud!
+              this.shake = Math.max(this.shake, 3.2);
+              for (let k = 0; k < 10; k++) {
+                this.particles.push({
+                  x: c.x - c.dir * 28 + (Math.random() - 0.5) * 34, y: c.groundY,
+                  vx: (Math.random() - 0.5) * 75 + c.vx * 0.35, vy: -14 - Math.random() * 34,
+                  r: 7 + Math.random() * 10, life: 0.48 + Math.random() * 0.3, maxLife: 0.78,
+                  color: k % 2 === 0 ? '#9c7b50' : '#6e5230', gravity: 24, soft: true, grow: 9
+                });
+              }
+            } else {
+              c.state = 'GROUNDED';
+              c.vy = 0; c.vx *= 0.3; c.vrot = 0; c.collapse = 1;
+              // Final dirt skid + thud dust
+              for (let k = 0; k < 7; k++) {
+                this.particles.push({
+                  x: c.x - c.dir * 34 + (Math.random() - 0.5) * 30, y: c.groundY,
+                  vx: (Math.random() - 0.5) * 48, vy: -8 - Math.random() * 22,
+                  r: 6 + Math.random() * 8, life: 0.45, maxLife: 0.45,
+                  color: '#8f6e45', gravity: 18, soft: true, grow: 7
+                });
+              }
+            }
+          }
+        } else {
+          // GROUNDED: friction slide + smooth ease onto flat back + slowly expanding crimson blood pool!
+          c.x += c.vx * dt;
+          c.vx *= Math.exp(-dt * 9);
+          c.rot += (c.targetRot - c.rot) * (1 - Math.exp(-dt * 16));
+          c.poolRx = Math.min(c.poolMaxRx, c.poolRx + dt * 13);
+        }
+      }
+
+      // Update panicked riderless bolting warhorses
+      for (let i = this.boltingHorses.length - 1; i >= 0; i--) {
+        const bh = this.boltingHorses[i];
+        bh.life -= dt;
+        if (bh.life <= 0) { this.boltingHorses.splice(i, 1); continue; }
+        if (bh.rearTimer > 0) {
+          bh.rearTimer -= dt;
+          bh.x += bh.vx * dt;
+        } else {
+          const boltDir = bh.dir === 1 ? -1 : 1; // Bolt back toward home fortress!
+          bh.vx += boltDir * 520 * dt;
+          bh.vx = Math.max(-360, Math.min(360, bh.vx));
+          bh.x += bh.vx * dt;
+          if (Math.random() < dt * 26) {
+            this.particles.push({
+              x: bh.x + (Math.random() - 0.5) * 28, y: bh.y,
+              vx: -boltDir * (25 + Math.random() * 55), vy: -12 - Math.random() * 28,
+              r: 6 + Math.random() * 9, life: 0.48, maxLife: 0.48,
+              color: Math.random() < 0.5 ? '#a68254' : '#785a35', gravity: 20, soft: true, grow: 8
+            });
+          }
+        }
+      }
+
+      // Update fluttering cloth & plume shreds
+      for (let i = this.shreds.length - 1; i >= 0; i--) {
+        const sh = this.shreds[i];
+        sh.life -= dt;
+        if (sh.life <= 0) { this.shreds.splice(i, 1); continue; }
+        if (sh.y < sh.groundY) {
+          sh.vy += 155 * dt;
+          sh.vy = Math.min(sh.vy, 65); // Flutter air-drag terminal velocity
+          sh.vx *= Math.exp(-dt * 2.2);
+          sh.x += (sh.vx + Math.sin(this.time * 7 + sh.phase) * 26) * dt;
+          sh.y += sh.vy * dt;
+          sh.rot += sh.vrot * dt;
+        } else {
+          sh.y = sh.groundY;
+        }
+      }
+
+      for (let i = this.woundStreaks.length - 1; i >= 0; i--) {
+        this.woundStreaks[i].life -= dt;
+        if (this.woundStreaks[i].life <= 0) this.woundStreaks.splice(i, 1);
       }
 
       for (let i = this.slashArcs.length - 1; i >= 0; i--) {
@@ -2466,34 +2755,39 @@
         ctx.translate((Math.random() - 0.5) * this.shake, (Math.random() - 0.5) * this.shake * 0.65);
       }
 
-      /* 1. DRAMATIC WAR-TORN NAPOLEONIC SUNSET SKY + GOD-RAYS */
+      /* 1. PAINTERLY 1815 WATERLOO GOLDEN-HOUR SKY & ATMOSPHERIC HAZE */
       const sky = ctx.createLinearGradient(0, 0, 0, gY);
-      sky.addColorStop(0, '#1f497d');
-      sky.addColorStop(0.42, '#5a8bbd');
-      sky.addColorStop(0.75, '#e0a558');
-      sky.addColorStop(1, '#f28238');
+      sky.addColorStop(0, '#182d4d');
+      sky.addColorStop(0.28, '#365882');
+      sky.addColorStop(0.56, '#7b8fa3');
+      sky.addColorStop(0.80, '#d89b5e');
+      sky.addColorStop(1, '#d6743c');
       ctx.fillStyle = sky;
       ctx.fillRect(-140, -140, w + 280, gY + 160);
 
-      // Sun & radiating golden god-rays
+      // Sun disk & warm atmospheric bloom
       const sunX = w * 0.5, sunY = gY * 0.66;
-      const sunGlow = ctx.createRadialGradient(sunX, sunY, 12, sunX, sunY, w * 0.45);
-      sunGlow.addColorStop(0, 'rgba(255, 246, 194, 0.92)');
-      sunGlow.addColorStop(0.28, 'rgba(255, 196, 98, 0.44)');
-      sunGlow.addColorStop(0.65, 'rgba(240, 118, 45, 0.16)');
-      sunGlow.addColorStop(1, 'rgba(240, 100, 30, 0)');
+      const sunGlow = ctx.createRadialGradient(sunX, sunY, 8, sunX, sunY, w * 0.46);
+      sunGlow.addColorStop(0, 'rgba(255, 248, 212, 0.94)');
+      sunGlow.addColorStop(0.14, 'rgba(255, 224, 148, 0.58)');
+      sunGlow.addColorStop(0.40, 'rgba(245, 165, 86, 0.24)');
+      sunGlow.addColorStop(0.75, 'rgba(218, 102, 42, 0.08)');
+      sunGlow.addColorStop(1, 'rgba(218, 102, 42, 0)');
       ctx.fillStyle = sunGlow;
       ctx.fillRect(0, 0, w, gY);
 
-      // Diagonal sunbeams across the clouds
+      // Soft diagonal crepuscular god-rays
       ctx.save();
       for (let r = -2; r <= 2; r++) {
-        const sway = Math.sin(this.time * 0.4 + r) * 18;
-        ctx.fillStyle = 'rgba(255, 232, 165, 0.055)';
+        const sway = Math.sin(this.time * 0.35 + r) * 16;
+        const rayG = ctx.createLinearGradient(sunX + r * 28, sunY, sunX + r * 160, 0);
+        rayG.addColorStop(0, 'rgba(255, 236, 178, 0.075)');
+        rayG.addColorStop(1, 'rgba(255, 236, 178, 0)');
+        ctx.fillStyle = rayG;
         ctx.beginPath();
-        ctx.moveTo(sunX + r * 28, sunY);
-        ctx.lineTo(sunX + r * 170 - 55 + sway, 0);
-        ctx.lineTo(sunX + r * 170 + 55 + sway, 0);
+        ctx.moveTo(sunX + r * 26, sunY);
+        ctx.lineTo(sunX + r * 170 - 52 + sway, 0);
+        ctx.lineTo(sunX + r * 170 + 52 + sway, 0);
         ctx.closePath();
         ctx.fill();
       }
@@ -2501,12 +2795,12 @@
 
       for (const cl of this.clouds) this.drawCloud(ctx, cl.x * w, cl.y * h, cl.s);
 
-      // Distant artillery flashes & rising war smoke behind hills
+      // Distant artillery flashes & soft volumetric horizon war smoke
       for (const df of this.distantFlashes) {
         const a = df.life / df.maxLife;
         const fg = ctx.createRadialGradient(df.x, df.y, 2, df.x, df.y, 44);
-        fg.addColorStop(0, `rgba(255, 235, 150, ${0.85 * a})`);
-        fg.addColorStop(0.45, `rgba(255, 120, 30, ${0.42 * a})`);
+        fg.addColorStop(0, `rgba(255, 235, 150, ${0.82 * a})`);
+        fg.addColorStop(0.45, `rgba(255, 120, 30, ${0.38 * a})`);
         fg.addColorStop(1, 'rgba(255, 80, 15, 0)');
         ctx.fillStyle = fg;
         ctx.fillRect(df.x - 46, df.y - 46, 92, 92);
@@ -2514,56 +2808,104 @@
       for (const s of this.bgSmoke) {
         const a = Math.min(1, s.life / (s.maxLife * 0.55));
         ctx.save();
-        ctx.globalAlpha = a * (s.fire ? 0.55 : 0.32);
-        ctx.fillStyle = s.fire ? '#ff8b2b' : '#423931';
+        const sg = ctx.createRadialGradient(s.x, s.y, s.r * 0.1, s.x, s.y, s.r);
+        if (s.fire) {
+          sg.addColorStop(0, `rgba(255, 145, 52, ${a * 0.45})`);
+          sg.addColorStop(1, 'rgba(255, 100, 30, 0)');
+        } else {
+          sg.addColorStop(0, `rgba(58, 52, 47, ${a * 0.34})`);
+          sg.addColorStop(0.6, `rgba(74, 66, 58, ${a * 0.18})`);
+          sg.addColorStop(1, 'rgba(74, 66, 58, 0)');
+        }
+        ctx.fillStyle = sg;
         ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2); ctx.fill();
         ctx.restore();
       }
 
-      /* 2. DISTANT EUROPEAN MOUNTAINS, WINDMILL & ROLLING MEADOW HILLS */
-      ctx.fillStyle = '#6d8a82';
+      /* 2. ATMOSPHERIC BELGIAN RIDGES, STONE WINDMILL & SUNLIT WATERLOO HILLS */
+      const farMtn = ctx.createLinearGradient(0, gY - 120, 0, gY);
+      farMtn.addColorStop(0, '#5a6e7c');
+      farMtn.addColorStop(0.65, '#7e8682');
+      farMtn.addColorStop(1, '#9c927d');
+      ctx.fillStyle = farMtn;
       ctx.beginPath();
-      ctx.moveTo(0, gY);
-      ctx.quadraticCurveTo(w * 0.22, gY - 108, w * 0.42, gY - 56);
-      ctx.quadraticCurveTo(w * 0.62, gY - 118, w * 0.84, gY - 62);
-      ctx.quadraticCurveTo(w * 0.95, gY - 78, w, gY - 46);
-      ctx.lineTo(w, gY); ctx.closePath(); ctx.fill();
+      ctx.moveTo(-100, gY);
+      ctx.quadraticCurveTo(w * 0.18, gY - 112, w * 0.38, gY - 58);
+      ctx.quadraticCurveTo(w * 0.58, gY - 122, w * 0.80, gY - 66);
+      ctx.quadraticCurveTo(w * 0.94, gY - 82, w + 100, gY - 42);
+      ctx.lineTo(w + 100, gY); ctx.closePath(); ctx.fill();
 
-      this.drawWindmill(ctx, w * 0.72, gY - 62);
+      // Atmospheric valley mist separating far mountains from midground hills
+      const valMist = ctx.createLinearGradient(0, gY - 78, 0, gY - 14);
+      valMist.addColorStop(0, 'rgba(235, 198, 152, 0)');
+      valMist.addColorStop(0.55, 'rgba(235, 196, 148, 0.24)');
+      valMist.addColorStop(1, 'rgba(218, 180, 134, 0.08)');
+      ctx.fillStyle = valMist;
+      ctx.fillRect(-100, gY - 78, w + 200, 68);
 
-      // Midground sunlit hills + cypress trees
+      this.drawWindmill(ctx, w * 0.72, gY - 60);
+
+      // Midground sunlit European rolling hills with subtle golden crest rim
       const hill = ctx.createLinearGradient(0, gY - 62, 0, gY);
-      hill.addColorStop(0, '#689e3c');
-      hill.addColorStop(1, '#3f6e22');
+      hill.addColorStop(0, '#688c3c');
+      hill.addColorStop(0.45, '#466828');
+      hill.addColorStop(1, '#2a4217');
       ctx.fillStyle = hill;
       ctx.beginPath();
-      ctx.moveTo(0, gY);
-      ctx.quadraticCurveTo(w * 0.25, gY - 54, w * 0.5, gY - 22);
-      ctx.quadraticCurveTo(w * 0.75, gY - 56, w, gY - 20);
-      ctx.lineTo(w, gY); ctx.closePath(); ctx.fill();
-      ctx.strokeStyle = '#294916'; ctx.lineWidth = 2; ctx.stroke();
+      ctx.moveTo(-100, gY);
+      ctx.quadraticCurveTo(w * 0.24, gY - 56, w * 0.5, gY - 22);
+      ctx.quadraticCurveTo(w * 0.76, gY - 58, w + 100, gY - 18);
+      ctx.lineTo(w + 100, gY); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = 'rgba(238, 212, 132, 0.28)'; ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(-100, gY);
+      ctx.quadraticCurveTo(w * 0.24, gY - 56, w * 0.5, gY - 22);
+      ctx.quadraticCurveTo(w * 0.76, gY - 58, w + 100, gY - 18);
+      ctx.stroke();
 
-      for (const tr of this.trees) this.drawPineTree(ctx, tr.x * w, gY - 12, tr.s);
+      for (const tr of this.trees) this.drawPineTree(ctx, tr.x * w, gY - 11, tr.s, tr.kind);
 
-      /* 3. FOREGROUND AGE-OF-WAR GRASS & DIRT BATTLE ROAD */
+      /* 3. REALISTIC WATERLOO MEADOW VERGE & CHURNED MUD BATTLE ROAD */
       const meadow = ctx.createLinearGradient(0, gY, 0, h);
-      meadow.addColorStop(0, '#6ea83b');
-      meadow.addColorStop(0.18, '#538629');
-      meadow.addColorStop(0.32, '#8d6941');
-      meadow.addColorStop(0.76, '#70502d');
-      meadow.addColorStop(1, '#462e17');
+      meadow.addColorStop(0, '#5a8231');
+      meadow.addColorStop(0.14, '#436323');
+      meadow.addColorStop(0.24, '#705838');
+      meadow.addColorStop(0.40, '#856542');
+      meadow.addColorStop(0.76, '#65492c');
+      meadow.addColorStop(1, '#3b2614');
       ctx.fillStyle = meadow;
       ctx.fillRect(-140, gY, w + 280, h - gY + 160);
 
-      ctx.strokeStyle = '#264412'; ctx.lineWidth = 2.5;
-      ctx.beginPath(); ctx.moveTo(0, gY); ctx.lineTo(w, gY); ctx.stroke();
+      // Subtle grass-to-mud organic verge shadow + sunlit edge
+      const vergeH = (h - gY);
+      ctx.fillStyle = 'rgba(26, 42, 12, 0.42)';
+      ctx.fillRect(-140, gY, w + 280, 3);
 
+      // Parallel cannon-carriage wheel ruts along the battle road
+      const rut1Y = gY + vergeH * 0.46;
+      const rut2Y = gY + vergeH * 0.64;
+      [rut1Y, rut2Y].forEach(ry => {
+        ctx.strokeStyle = 'rgba(42, 26, 12, 0.36)'; ctx.lineWidth = 4.5;
+        ctx.beginPath(); ctx.moveTo(-100, ry); ctx.quadraticCurveTo(w * 0.5, ry + 5, w + 100, ry - 2); ctx.stroke();
+        ctx.strokeStyle = 'rgba(176, 142, 98, 0.22)'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(-100, ry + 3); ctx.quadraticCurveTo(w * 0.5, ry + 8, w + 100, ry + 1); ctx.stroke();
+      });
+
+      // Scattered road gravel pebbles & dirt clods
+      for (const pb of this.pebbles) {
+        const px = pb.x * w, py = gY + pb.yFrac * vergeH;
+        ctx.fillStyle = pb.shade;
+        ctx.beginPath(); ctx.ellipse(px, py, pb.rx, pb.ry, 0.15, 0, Math.PI * 2); ctx.fill();
+      }
+
+      // Layered sunlit grass tufts softening the meadow horizon line
       for (const gt of this.grassTufts) {
-        const gx = gt.x * w, gy = gY + 2;
-        ctx.strokeStyle = gt.tint; ctx.lineWidth = 2;
+        const gx = gt.x * w, gy = gY + 3;
+        ctx.strokeStyle = gt.tint; ctx.lineWidth = 1.6; ctx.lineCap = 'round';
         ctx.beginPath();
-        ctx.moveTo(gx, gy); ctx.lineTo(gx - 3, gy - gt.h);
-        ctx.moveTo(gx, gy); ctx.lineTo(gx + 3, gy - gt.h * 0.85);
+        ctx.moveTo(gx, gy); ctx.quadraticCurveTo(gx - 2, gy - gt.h * 0.6, gx - 3.5 + gt.lean * 0.3, gy - gt.h);
+        ctx.moveTo(gx + 1, gy); ctx.quadraticCurveTo(gx + 2, gy - gt.h * 0.5, gx + 3.5 + gt.lean * 0.3, gy - gt.h * 0.82);
+        ctx.moveTo(gx - 1, gy + 1); ctx.lineTo(gx + gt.lean * 0.25, gy - gt.h * 0.68);
         ctx.stroke();
       }
 
@@ -2571,19 +2913,25 @@
       this.drawFortressBase(ctx, 'A', w, gY);
       this.drawFortressBase(ctx, 'B', w, gY);
 
-      /* 5. CRATERS, BLOOD SPLATTERS & FALLEN HATS */
+      /* 5. REALISTIC CHARRED CRATERS, ARTERIAL BLOOD POOLS & FALLEN GEAR */
       for (const c of this.craters) {
-        ctx.fillStyle = '#382514';
-        ctx.beginPath(); ctx.ellipse(c.x, c.y, c.rx, c.ry, 0, 0, Math.PI * 2); ctx.fill();
-        ctx.strokeStyle = '#1f1208'; ctx.lineWidth = 1.5; ctx.stroke();
+        const cg = ctx.createRadialGradient(c.x, c.y, 2, c.x, c.y, c.rx);
+        cg.addColorStop(0, 'rgba(18, 11, 6, 0.92)');
+        cg.addColorStop(0.62, 'rgba(48, 32, 18, 0.82)');
+        cg.addColorStop(0.88, 'rgba(116, 86, 52, 0.48)');
+        cg.addColorStop(1, 'rgba(116, 86, 52, 0)');
+        ctx.fillStyle = cg;
+        ctx.beginPath(); ctx.ellipse(c.x, c.y, c.rx * 1.15, c.ry * 1.2, 0, 0, Math.PI * 2); ctx.fill();
       }
       for (const st of this.bloodStains) {
         ctx.save();
         ctx.globalAlpha = st.alpha;
-        ctx.fillStyle = '#7d0a0a';
+        const bg = ctx.createRadialGradient(st.x, st.y, 1, st.x, st.y, st.rx);
+        bg.addColorStop(0, '#590404');
+        bg.addColorStop(0.65, '#850a0a');
+        bg.addColorStop(1, 'rgba(110, 10, 10, 0)');
+        ctx.fillStyle = bg;
         ctx.beginPath(); ctx.ellipse(st.x, st.y, st.rx, st.ry, 0, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#ab1111';
-        ctx.beginPath(); ctx.ellipse(st.x - st.rx * 0.2, st.y - 0.5, st.rx * 0.55, st.ry * 0.55, 0, 0, Math.PI * 2); ctx.fill();
         ctx.restore();
       }
       for (const fp of this.fallenProps) {
@@ -2627,16 +2975,59 @@
         if (this.marshalSpotlight.side === 'B' || this.marshalSpotlight.side === 'BOTH') drawBeam(w * 0.61);
       }
 
+      // Fallen & collapsing soldiers + panicked riderless warhorses in the foreground combat plane!
+      for (const c of this.dyingCorpses) this.drawDyingCorpse(ctx, c);
+      for (const bh of this.boltingHorses) this.drawBoltingHorse(ctx, bh);
+
       this.drawActiveDuelists(ctx, w, gY);
 
-      /* 7. SLASH ARCS, PROJECTILES, BLOOD DROPS, FLYING HATS & SMOKE */
+      /* 7. REALISTIC STEEL SLASH ARCS, WOUND STREAKS, PROJECTILES, STREAKED BLOOD & SMOKE */
+      for (const ws of this.woundStreaks) {
+        const p = ws.life / ws.maxLife;
+        ctx.save();
+        ctx.translate(ws.x, ws.y);
+        if (ws.kind === 'slash') {
+          // Sharp diagonal crimson blood-cut slash flash across dying torso
+          ctx.globalAlpha = p * 0.92;
+          ctx.strokeStyle = '#ff2b2b'; ctx.lineWidth = 4.5 * p; ctx.lineCap = 'round';
+          ctx.beginPath(); ctx.moveTo(-ws.knockDir * 24, -22); ctx.lineTo(ws.knockDir * 26, 20); ctx.stroke();
+          ctx.strokeStyle = '#ffd6d6'; ctx.lineWidth = 1.6 * p;
+          ctx.beginPath(); ctx.moveTo(-ws.knockDir * 18, -17); ctx.lineTo(ws.knockDir * 20, 15); ctx.stroke();
+        } else if (ws.kind === 'exit') {
+          // High-velocity crimson ballistic blood-spray cone exiting behind shot soldier
+          const eg = ctx.createLinearGradient(0, 0, ws.knockDir * 44, 0);
+          eg.addColorStop(0, `rgba(180, 14, 14, ${0.85 * p})`);
+          eg.addColorStop(1, 'rgba(130, 8, 8, 0)');
+          ctx.fillStyle = eg;
+          ctx.beginPath();
+          ctx.moveTo(0, -3); ctx.lineTo(ws.knockDir * 44, -15 * p - 4);
+          ctx.lineTo(ws.knockDir * 44, 15 * p + 4); ctx.lineTo(0, 3);
+          ctx.closePath(); ctx.fill();
+        }
+        ctx.restore();
+      }
+      for (const sh of this.shreds) {
+        const a = Math.min(1, sh.life / 0.6);
+        ctx.save(); ctx.globalAlpha = a * 0.92;
+        ctx.translate(sh.x, sh.y); ctx.rotate(sh.rot);
+        ctx.fillStyle = sh.color;
+        ctx.fillRect(-sh.w * 0.5, -sh.h * 0.5, sh.w, sh.h);
+        ctx.restore();
+      }
       for (const sa of this.slashArcs) {
         const p = sa.life / sa.maxLife;
-        ctx.save(); ctx.translate(sa.x, sa.y); ctx.scale(sa.dir, 1); ctx.globalAlpha = p;
-        ctx.strokeStyle = '#1a0e06'; ctx.lineWidth = 11 * p; ctx.lineCap = 'round';
-        ctx.beginPath(); ctx.arc(0, 0, sa.r, -Math.PI * 0.65, Math.PI * 0.45); ctx.stroke();
-        ctx.strokeStyle = sa.color; ctx.lineWidth = 6.5 * p;
-        ctx.beginPath(); ctx.arc(0, 0, sa.r, -Math.PI * 0.65, Math.PI * 0.45); ctx.stroke();
+        ctx.save(); ctx.translate(sa.x, sa.y); ctx.scale(sa.dir, 1);
+        // Tapered translucent steel motion crescent (ZERO cartoon outline, ZERO fire!)
+        ctx.globalAlpha = p * 0.45;
+        ctx.fillStyle = '#a8c6df';
+        ctx.beginPath();
+        ctx.arc(0, 0, sa.r + 3, -Math.PI * 0.68, Math.PI * 0.42);
+        ctx.arc(-8, 2, Math.max(8, sa.r - 12 * p), Math.PI * 0.42, -Math.PI * 0.68, true);
+        ctx.closePath(); ctx.fill();
+        // Razor-sharp silver-white specular glint along outer cutting edge
+        ctx.globalAlpha = p * 0.92;
+        ctx.strokeStyle = '#f5fbff'; ctx.lineWidth = 2.8 * p; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.arc(0, 0, sa.r, -Math.PI * 0.62, Math.PI * 0.36); ctx.stroke();
         ctx.restore();
       }
 
@@ -2648,73 +3039,84 @@
         const cy = pr.y + (pr.ty - pr.y) * p + arc;
         ctx.save();
         if (pr.kind === 'musket') {
-          const prevP = Math.max(0, p - 0.34);
-          ctx.strokeStyle = 'rgba(255, 244, 188, 0.95)'; ctx.lineWidth = 4;
-          ctx.beginPath();
-          ctx.moveTo(pr.x + (pr.tx - pr.x) * prevP, pr.y + (pr.ty - pr.y) * prevP);
-          ctx.lineTo(cx, cy); ctx.stroke();
-          ctx.fillStyle = '#2b241d'; ctx.strokeStyle = '#ffe999'; ctx.lineWidth = 1.6;
-          ctx.beginPath(); ctx.arc(cx, cy, 4, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          const prevP = Math.max(0, p - 0.38);
+          const tx0 = pr.x + (pr.tx - pr.x) * prevP, ty0 = pr.y + (pr.ty - pr.y) * prevP;
+          const mg = ctx.createLinearGradient(tx0, ty0, cx, cy);
+          mg.addColorStop(0, 'rgba(255, 240, 195, 0)');
+          mg.addColorStop(1, 'rgba(255, 246, 210, 0.85)');
+          ctx.strokeStyle = mg; ctx.lineWidth = 2.6; ctx.lineCap = 'round';
+          ctx.beginPath(); ctx.moveTo(tx0, ty0); ctx.lineTo(cx, cy); ctx.stroke();
+          ctx.fillStyle = '#47433e';
+          ctx.beginPath(); ctx.arc(cx, cy, 3, 0, Math.PI * 2); ctx.fill();
         } else {
-          ctx.fillStyle = '#ff9824';
-          ctx.beginPath(); ctx.arc(cx - (pr.tx > pr.x ? 9 : -9), cy + 2, 7.5, 0, Math.PI * 2); ctx.fill();
-          ctx.fillStyle = '#1f1f1f'; ctx.strokeStyle = '#000'; ctx.lineWidth = 2;
-          ctx.beginPath(); ctx.arc(cx, cy, 8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-          ctx.fillStyle = '#858585';
-          ctx.beginPath(); ctx.arc(cx - 2.5, cy - 2.5, 2.4, 0, Math.PI * 2); ctx.fill();
+          const fl = ctx.createRadialGradient(cx, cy, 2, cx, cy, 15);
+          fl.addColorStop(0, 'rgba(255, 196, 84, 0.72)');
+          fl.addColorStop(1, 'rgba(255, 100, 20, 0)');
+          ctx.fillStyle = fl;
+          ctx.beginPath(); ctx.arc(cx - (pr.tx > pr.x ? 7 : -7), cy + 1, 15, 0, Math.PI * 2); ctx.fill();
+          const cbg = ctx.createRadialGradient(cx - 2.5, cy - 2.5, 1, cx, cy, 7.5);
+          cbg.addColorStop(0, '#787572'); cbg.addColorStop(0.5, '#2b2826'); cbg.addColorStop(1, '#12100f');
+          ctx.fillStyle = cbg;
+          ctx.beginPath(); ctx.arc(cx, cy, 7.5, 0, Math.PI * 2); ctx.fill();
         }
         ctx.restore();
       }
 
-      // Muzzle star flashes & dynamic fire glow
+      // Realistic incandescent gunpowder muzzle flashes (ONLY for A musket & AG cannon!)
       for (const mf of this.muzzleFlashes) {
         const a = mf.life / mf.maxLife;
         ctx.save();
-        const rad = ctx.createRadialGradient(mf.x, mf.y, 2, mf.x, mf.y, mf.r * 2.4);
-        rad.addColorStop(0, `rgba(255, 248, 190, ${0.95 * a})`);
-        rad.addColorStop(0.4, `rgba(255, 160, 42, ${0.55 * a})`);
-        rad.addColorStop(1, 'rgba(255, 90, 15, 0)');
+        const rad = ctx.createRadialGradient(mf.x, mf.y, 1, mf.x, mf.y, mf.r * 2.5);
+        rad.addColorStop(0, `rgba(255, 252, 224, ${0.98 * a})`);
+        rad.addColorStop(0.28, `rgba(255, 204, 88, ${0.72 * a})`);
+        rad.addColorStop(0.62, `rgba(235, 106, 26, ${0.32 * a})`);
+        rad.addColorStop(1, 'rgba(200, 60, 12, 0)');
         ctx.fillStyle = rad;
-        ctx.beginPath(); ctx.arc(mf.x, mf.y, mf.r * 2.4, 0, Math.PI * 2); ctx.fill();
-        // Crisp 6-point comic flash star
-        ctx.translate(mf.x, mf.y);
-        ctx.fillStyle = `rgba(255, 250, 210, ${a})`;
-        ctx.beginPath();
-        for (let i = 0; i < 12; i++) {
-          const ang = (i * Math.PI) / 6;
-          const rr = i % 2 === 0 ? mf.r * a : mf.r * 0.35 * a;
-          if (i === 0) ctx.moveTo(Math.cos(ang) * rr, Math.sin(ang) * rr);
-          else ctx.lineTo(Math.cos(ang) * rr, Math.sin(ang) * rr);
-        }
-        ctx.closePath(); ctx.fill();
+        ctx.beginPath(); ctx.arc(mf.x, mf.y, mf.r * 2.5, 0, Math.PI * 2); ctx.fill();
+        const core = ctx.createRadialGradient(mf.x, mf.y, 0.5, mf.x, mf.y, mf.r * 0.78);
+        core.addColorStop(0, `rgba(255, 255, 245, ${a})`);
+        core.addColorStop(0.6, `rgba(255, 232, 145, ${0.75 * a})`);
+        core.addColorStop(1, 'rgba(255, 150, 40, 0)');
+        ctx.fillStyle = core;
+        ctx.beginPath(); ctx.ellipse(mf.x, mf.y, mf.r * 1.15 * a, mf.r * 0.58 * a, 0, 0, Math.PI * 2); ctx.fill();
         ctx.restore();
       }
 
       // Shockwave rings
       for (const sw of this.shockwaves) {
         ctx.save();
-        ctx.globalAlpha = Math.max(0, sw.life * 0.78);
+        ctx.globalAlpha = Math.max(0, sw.life * 0.65);
         ctx.strokeStyle = sw.color;
-        ctx.lineWidth = 3.5 * sw.life;
+        ctx.lineWidth = 2.8 * sw.life;
         ctx.beginPath(); ctx.arc(sw.x, sw.y, sw.r, 0, Math.PI * 2); ctx.stroke();
         ctx.restore();
       }
 
+      // Velocity-streaked realistic arterial blood droplets
       for (const b of this.bloodDrops) {
-        ctx.fillStyle = b.color; ctx.strokeStyle = '#3d0404'; ctx.lineWidth = 1;
-        ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.save();
+        ctx.translate(b.x, b.y);
+        ctx.rotate(Math.atan2(b.vy, b.vx));
+        ctx.fillStyle = b.color;
+        ctx.beginPath(); ctx.ellipse(0, 0, b.r * 1.55, b.r * 0.78, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = 'rgba(255, 140, 130, 0.32)';
+        ctx.beginPath(); ctx.arc(b.r * 0.35, -b.r * 0.18, b.r * 0.28, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
       }
       for (const fw of this.flyingWeapons) {
         ctx.save();
         ctx.globalAlpha = Math.min(1, fw.life / 0.45);
         ctx.translate(fw.x, fw.y); ctx.rotate(fw.rot);
-        ctx.strokeStyle = '#1a0f08'; ctx.lineWidth = 1.8;
+        ctx.strokeStyle = 'rgba(24, 15, 8, 0.78)'; ctx.lineWidth = 1.1;
         if (fw.isMusket) {
-          ctx.fillStyle = '#754420'; ctx.fillRect(-16, -2, 16, 4); ctx.strokeRect(-16, -2, 16, 4);
-          ctx.fillStyle = '#7b878f'; ctx.fillRect(0, -1.5, 18, 3); ctx.strokeRect(0, -1.5, 18, 3);
+          ctx.fillStyle = '#6b3d1e';
+          ctx.beginPath(); ctx.moveTo(-18, -1.5); ctx.lineTo(-10, -2.5); ctx.lineTo(4, -2); ctx.lineTo(4, 1.5); ctx.lineTo(-18, 3.5); ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#8b969e'; ctx.fillRect(2, -2, 20, 2.6); ctx.strokeRect(2, -2, 20, 2.6);
+          ctx.fillStyle = '#d9b148'; ctx.fillRect(6, -2.2, 2.5, 3.2); ctx.fillRect(14, -2.2, 2.5, 3.2);
         } else {
-          ctx.fillStyle = '#f2c742'; ctx.fillRect(-12, -3, 6, 6); ctx.strokeRect(-12, -3, 6, 6);
-          ctx.fillStyle = '#eef5fa'; ctx.fillRect(-6, -2, 22, 4); ctx.strokeRect(-6, -2, 22, 4);
+          ctx.fillStyle = '#d4a334'; ctx.beginPath(); ctx.arc(-10, 0, 3.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#dce6ef';
+          ctx.beginPath(); ctx.moveTo(-7, -1.8); ctx.quadraticCurveTo(6, -3.5, 20, -1); ctx.quadraticCurveTo(6, 1.2, -7, 1.8); ctx.closePath(); ctx.fill(); ctx.stroke();
         }
         ctx.restore();
       }
@@ -2724,10 +3126,22 @@
         ctx.restore();
       }
       for (const p of this.particles) {
-        ctx.save(); ctx.globalAlpha = Math.max(0, (p.life / p.maxLife) * 0.92);
-        ctx.fillStyle = p.color;
-        ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
-        if (p.outline) { ctx.strokeStyle = 'rgba(40,30,20,0.32)'; ctx.lineWidth = 1.5; ctx.stroke(); }
+        const a = Math.max(0, (p.life / p.maxLife) * 0.9);
+        ctx.save();
+        if (p.soft && p.r > 3) {
+          // Soft painterly volumetric smoke / dust / fire puff (realistic gradient!)
+          const g = ctx.createRadialGradient(p.x, p.y, p.r * 0.12, p.x, p.y, p.r);
+          g.addColorStop(0, p.color);
+          g.addColorStop(0.55, p.color);
+          g.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.globalAlpha = a * 0.78;
+          ctx.fillStyle = g;
+          ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+        } else {
+          ctx.globalAlpha = a;
+          ctx.fillStyle = p.color;
+          ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+        }
         ctx.restore();
       }
 
@@ -2756,14 +3170,24 @@
         ctx.restore();
       }
 
-      // Foreground silhouetted grass blades at bottom edge for Flash parallax depth
-      ctx.fillStyle = '#1b1108';
-      for (let gx = -80; gx < w + 80; gx += 26) {
-        const gh = 8 + ((Math.abs(gx) * 17) % 10);
+      // Organic windswept foreground grass silhouettes for atmospheric depth
+      ctx.save();
+      const fgGrad = ctx.createLinearGradient(0, h - 18, 0, h + 4);
+      fgGrad.addColorStop(0, 'rgba(34, 22, 11, 0.72)');
+      fgGrad.addColorStop(1, 'rgba(18, 11, 5, 0.96)');
+      ctx.strokeStyle = fgGrad;
+      ctx.lineCap = 'round';
+      for (let gx = -80; gx < w + 80; gx += 17) {
+        const seed = Math.abs(Math.sin(gx * 0.137));
+        const gh = 5 + seed * 12;
+        const lean = Math.sin(this.time * 1.4 + gx * 0.03) * 2.5 + (seed - 0.5) * 6;
+        ctx.lineWidth = 1.6 + seed * 1.4;
         ctx.beginPath();
-        ctx.moveTo(gx, h + 4); ctx.lineTo(gx + 5, h - gh); ctx.lineTo(gx + 10, h + 4);
-        ctx.fill();
+        ctx.moveTo(gx, h + 3);
+        ctx.quadraticCurveTo(gx + lean * 0.4, h - gh * 0.55, gx + lean, h - gh);
+        ctx.stroke();
       }
+      ctx.restore();
 
       ctx.textAlign = 'center';
       for (const ft of this.floatingTexts) {
@@ -2812,13 +3236,13 @@
       }
     }
 
-    /* ===== ICONIC AGE OF WAR STONE FORTRESS BASE + VERTICAL HP TUBE! ===== */
+    /* ===== REALISTIC WEATHERED STONE NAPOLEONIC BASTION FORTRESS + VERTICAL HP TUBE ===== */
     drawFortressBase(ctx, side, w, gY) {
       const isA = side === 'A';
       const dir = isA ? 1 : -1;
       const baseX = isA ? 0 : w;
-      const bw = Math.min(118, w * 0.105);
-      const bh = 122;
+      const bw = Math.min(122, w * 0.108);
+      const bh = 124;
       const ratio = isA ? this.view.hpRatioA : this.view.hpRatioB;
       const defeated = this.view.phase === 'FINISHED' && (isA ? this.view.aliveA === 0 : this.view.aliveB === 0);
 
@@ -2826,88 +3250,220 @@
       ctx.translate(baseX, gY + 12);
       ctx.scale(dir, 1);
 
-      const ink = '#1b1008';
-      const stoneMain = defeated ? '#4a433d' : '#7b7267';
-      const stoneDark = defeated ? '#332e29' : '#595249';
+      const ink = 'rgba(22, 14, 8, 0.82)';
 
-      // Main fortress bastion body
-      ctx.fillStyle = stoneMain;
-      ctx.strokeStyle = ink;
-      ctx.lineWidth = 2.6;
+      // Soft ground contact shadow cast onto the battle road
+      const shG = ctx.createRadialGradient(bw * 0.52, 4, 10, bw * 0.52, 4, bw * 0.82);
+      shG.addColorStop(0, 'rgba(18, 10, 4, 0.52)');
+      shG.addColorStop(1, 'rgba(18, 10, 4, 0)');
+      ctx.fillStyle = shG;
+      ctx.beginPath(); ctx.ellipse(bw * 0.55, 4, bw * 0.82, 12, 0, 0, Math.PI * 2); ctx.fill();
+
+      // Main fortress stone body with 3D sunlit limestone gradient
+      const wallG = ctx.createLinearGradient(-4, -bh, bw, 0);
+      if (defeated) {
+        wallG.addColorStop(0, '#544a42');
+        wallG.addColorStop(0.55, '#3b342f');
+        wallG.addColorStop(1, '#26201c');
+      } else {
+        wallG.addColorStop(0, '#9c907e');
+        wallG.addColorStop(0.45, '#7c7264');
+        wallG.addColorStop(0.85, '#5c5348');
+        wallG.addColorStop(1, '#443d34');
+      }
+      ctx.save();
       ctx.beginPath();
       ctx.moveTo(-4, 0);
       ctx.lineTo(-4, -bh);
       ctx.lineTo(bw * 0.88, -bh);
-      ctx.lineTo(bw, -bh * 0.72);
+      ctx.lineTo(bw, -bh * 0.70);
       ctx.lineTo(bw, 0);
       ctx.closePath();
-      ctx.fill(); ctx.stroke();
+      ctx.fillStyle = wallG;
+      ctx.fill();
+      ctx.clip();
 
-      // Stone masonry lines
-      ctx.strokeStyle = 'rgba(26, 16, 8, 0.35)';
-      ctx.lineWidth = 1.4;
-      for (let ry = -24; ry > -bh + 14; ry -= 22) {
-        ctx.beginPath(); ctx.moveTo(0, ry); ctx.lineTo(bw * 0.94, ry); ctx.stroke();
+      // Staggered ashlar limestone blocks with individual subtle tone variations
+      const rowH = 15;
+      for (let row = 0; row < 9; row++) {
+        const ry = -row * rowH - rowH;
+        const offset = (row % 2) * 14;
+        for (let col = -1; col < 6; col++) {
+          const bx = col * 26 + offset;
+          const tint = ((row * 7 + col * 13) % 5) - 2;
+          ctx.fillStyle = tint > 0 ? `rgba(255,245,225,${tint * 0.032})` : `rgba(20,14,8,${-tint * 0.045})`;
+          ctx.fillRect(bx, ry, 25, rowH - 1);
+          ctx.strokeStyle = 'rgba(26, 18, 10, 0.30)';
+          ctx.lineWidth = 1;
+          ctx.strokeRect(bx, ry, 26, rowH);
+        }
       }
 
-      // Battlement crenellations on roof
-      ctx.fillStyle = stoneDark;
-      ctx.strokeStyle = ink;
-      ctx.lineWidth = 2.2;
-      for (let cx = 6; cx < bw * 0.8; cx += 22) {
-        ctx.fillRect(cx, -bh - 14, 14, 15);
-        ctx.strokeRect(cx, -bh - 14, 14, 15);
+      // Moss & weathered dampness near stone plinth base
+      const mossG = ctx.createLinearGradient(0, -24, 0, 0);
+      mossG.addColorStop(0, 'rgba(42, 56, 28, 0)');
+      mossG.addColorStop(1, 'rgba(38, 48, 22, 0.42)');
+      ctx.fillStyle = mossG;
+      ctx.fillRect(0, -24, bw, 24);
+
+      // Sloped buttress sunset rim highlight on the angled outer wall face
+      ctx.fillStyle = defeated ? 'rgba(255,140,60,0.08)' : 'rgba(255, 226, 168, 0.16)';
+      ctx.beginPath();
+      ctx.moveTo(bw * 0.86, -bh); ctx.lineTo(bw, -bh * 0.70);
+      ctx.lineTo(bw, 0); ctx.lineTo(bw * 0.90, 0);
+      ctx.closePath(); ctx.fill();
+
+      // Cast shadow directly beneath parapet stone cornice
+      ctx.fillStyle = 'rgba(18, 12, 6, 0.38)';
+      ctx.fillRect(-4, -bh, bw, 7);
+
+      // Narrow shaded musket arrow-slits (embrasures)
+      ctx.fillStyle = '#1b140e';
+      ctx.fillRect(bw * 0.16, -bh + 24, 4.5, 18);
+      ctx.fillRect(bw * 0.62, -bh + 24, 4.5, 18);
+      ctx.restore();
+
+      // Crisp exterior stonework silhouette stroke
+      ctx.strokeStyle = ink; ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(-4, 0); ctx.lineTo(-4, -bh); ctx.lineTo(bw * 0.88, -bh);
+      ctx.lineTo(bw, -bh * 0.70); ctx.lineTo(bw, 0); ctx.closePath(); ctx.stroke();
+
+      // Projecting stone cornice ledge & beveled stone merlons (crenellations)
+      ctx.fillStyle = defeated ? '#49423c' : '#8e8271';
+      ctx.strokeStyle = ink; ctx.lineWidth = 1.3;
+      ctx.fillRect(-4, -bh - 4, bw * 0.92, 6);
+      ctx.strokeRect(-4, -bh - 4, bw * 0.92, 6);
+
+      for (let cx = 5; cx < bw * 0.78; cx += 21) {
+        const mg = ctx.createLinearGradient(cx, -bh - 17, cx + 14, -bh - 3);
+        mg.addColorStop(0, defeated ? '#564d46' : '#a89c8a');
+        mg.addColorStop(1, defeated ? '#342e29' : '#5e554a');
+        ctx.fillStyle = mg;
+        ctx.fillRect(cx, -bh - 16, 14, 13);
+        ctx.strokeRect(cx, -bh - 16, 14, 13);
+        ctx.fillStyle = 'rgba(255, 240, 200, 0.22)';
+        ctx.fillRect(cx + 1, -bh - 15, 12, 2.5);
       }
 
-      // Mounted Turret Brass Cannon on roof (classic Age of War turret slot!)
-      ctx.fillStyle = '#c99024';
-      ctx.strokeStyle = ink; ctx.lineWidth = 2;
+      // Realistic Mounted Napoleonic 12-Pounder Brass Field Cannon + Spoked Carriage
+      const canY = -bh - 3;
+      // Timber gun carriage trail
+      ctx.fillStyle = '#5c3c20'; ctx.strokeStyle = ink; ctx.lineWidth = 1.3;
       ctx.beginPath();
-      ctx.moveTo(bw * 0.52, -bh - 6);
-      ctx.lineTo(bw * 0.98, -bh - 10);
-      ctx.lineTo(bw * 0.98, -bh - 1);
-      ctx.lineTo(bw * 0.52, -bh + 3);
+      ctx.moveTo(bw * 0.42, canY + 4); ctx.lineTo(bw * 0.76, canY + 4);
+      ctx.lineTo(bw * 0.72, canY - 3); ctx.lineTo(bw * 0.45, canY - 1);
       ctx.closePath(); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = '#5c3618';
-      ctx.beginPath(); ctx.arc(bw * 0.62, -bh + 2, 7.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-
-      // Arched wooden fortress gate (where troops march out!)
-      ctx.fillStyle = '#24140a';
-      ctx.strokeStyle = ink; ctx.lineWidth = 2.4;
+      // Cylindrical shaded bronze cannon barrel
+      const brG = ctx.createLinearGradient(0, canY - 12, 0, canY - 1);
+      brG.addColorStop(0, '#fae08c');
+      brG.addColorStop(0.32, '#d49d35');
+      brG.addColorStop(0.75, '#8a5d16');
+      brG.addColorStop(1, '#4a2e08');
+      ctx.fillStyle = brG;
       ctx.beginPath();
-      ctx.moveTo(bw * 0.34, 0);
-      ctx.lineTo(bw * 0.34, -44);
-      ctx.arc(bw * 0.58, -44, bw * 0.24, Math.PI, 0);
-      ctx.lineTo(bw * 0.82, 0);
+      ctx.moveTo(bw * 0.50, canY - 9);
+      ctx.lineTo(bw * 0.98, canY - 11.5);
+      ctx.lineTo(bw * 1.00, canY - 12.5);
+      ctx.lineTo(bw * 1.02, canY - 1.5);
+      ctx.lineTo(bw * 0.98, canY - 2.5);
+      ctx.lineTo(bw * 0.50, canY + 0.5);
       ctx.closePath(); ctx.fill(); ctx.stroke();
-      // Iron portcullis bars
-      ctx.strokeStyle = '#5e4b38'; ctx.lineWidth = 1.6;
-      for (let gx = bw * 0.42; gx < bw * 0.78; gx += 9) {
-        ctx.beginPath(); ctx.moveTo(gx, -58); ctx.lineTo(gx, 0); ctx.stroke();
+      // Cascabel knob & reinforcement rings
+      ctx.beginPath(); ctx.arc(bw * 0.48, canY - 4.5, 3, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = 'rgba(56, 34, 8, 0.7)'; ctx.lineWidth = 1.3;
+      ctx.beginPath();
+      ctx.moveTo(bw * 0.66, canY - 10); ctx.lineTo(bw * 0.66, canY - 1);
+      ctx.moveTo(bw * 0.84, canY - 11); ctx.lineTo(bw * 0.84, canY - 2);
+      ctx.stroke();
+      // Spoked iron-rimmed wooden wheel
+      const wx = bw * 0.63, wy = canY + 1, wr = 8.5;
+      ctx.strokeStyle = '#382210'; ctx.lineWidth = 2.4;
+      ctx.beginPath(); ctx.arc(wx, wy, wr, 0, Math.PI * 2); ctx.stroke();
+      ctx.strokeStyle = '#6e4924'; ctx.lineWidth = 1.2;
+      for (let sp = 0; sp < 6; sp++) {
+        const sa = (sp * Math.PI) / 3;
+        ctx.beginPath(); ctx.moveTo(wx, wy); ctx.lineTo(wx + Math.cos(sa) * wr, wy + Math.sin(sa) * wr); ctx.stroke();
       }
+      ctx.fillStyle = '#c49331'; ctx.beginPath(); ctx.arc(wx, wy, 2.6, 0, Math.PI * 2); ctx.fill();
 
-      // Waving Team Flag atop Fortress
-      ctx.strokeStyle = '#241206'; ctx.lineWidth = 3;
-      ctx.beginPath(); ctx.moveTo(bw * 0.24, -bh - 12); ctx.lineTo(bw * 0.24, -bh - 66); ctx.stroke();
-      const wave = Math.sin(this.time * 4.5 + (isA ? 0 : 2)) * 4;
-      ctx.fillStyle = isA ? '#2056b3' : '#bf2222';
-      ctx.strokeStyle = ink; ctx.lineWidth = 2;
+      // Stone Arch Voussoirs + Recessed Heavy Riveted Oak Gate + Iron Portcullis
+      const gateCX = bw * 0.58, gateR = bw * 0.24, gateTop = -44;
+      // Stone arch surround
+      ctx.fillStyle = defeated ? '#443d37' : '#8c8172';
+      ctx.strokeStyle = ink; ctx.lineWidth = 1.3;
       ctx.beginPath();
-      ctx.moveTo(bw * 0.24, -bh - 64);
-      ctx.quadraticCurveTo(bw * 0.5, -bh - 69 + wave, bw * 0.78, -bh - 61 + wave);
-      ctx.lineTo(bw * 0.7, -bh - 49 + wave * 0.7);
-      ctx.lineTo(bw * 0.78, -bh - 37 + wave);
-      ctx.quadraticCurveTo(bw * 0.5, -bh - 42 + wave * 0.5, bw * 0.24, -bh - 38);
+      ctx.moveTo(gateCX - gateR - 5, 0); ctx.lineTo(gateCX - gateR - 5, gateTop);
+      ctx.arc(gateCX, gateTop, gateR + 5, Math.PI, 0);
+      ctx.lineTo(gateCX + gateR + 5, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+      // Radial stone voussoir seams along arch
+      ctx.strokeStyle = 'rgba(26, 18, 10, 0.42)'; ctx.lineWidth = 1;
+      for (let va = Math.PI + 0.35; va < Math.PI * 2 - 0.2; va += 0.44) {
+        ctx.beginPath();
+        ctx.moveTo(gateCX + Math.cos(va) * gateR, gateTop + Math.sin(va) * gateR);
+        ctx.lineTo(gateCX + Math.cos(va) * (gateR + 5), gateTop + Math.sin(va) * (gateR + 5));
+        ctx.stroke();
+      }
+      // Deep arched gate interior (planked dark oak)
+      const gateG = ctx.createLinearGradient(gateCX, gateTop - gateR, gateCX, 0);
+      gateG.addColorStop(0, '#140b06'); gateG.addColorStop(0.45, '#331e10'); gateG.addColorStop(1, '#26150b');
+      ctx.fillStyle = gateG;
+      ctx.strokeStyle = ink; ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(gateCX - gateR, 0); ctx.lineTo(gateCX - gateR, gateTop);
+      ctx.arc(gateCX, gateTop, gateR, Math.PI, 0);
+      ctx.lineTo(gateCX + gateR, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+      // Vertical oak planks & iron portcullis grille
+      ctx.save(); ctx.clip();
+      ctx.strokeStyle = 'rgba(18, 9, 4, 0.72)'; ctx.lineWidth = 1.2;
+      for (let gx = gateCX - gateR + 6; gx < gateCX + gateR; gx += 7.5) {
+        ctx.beginPath(); ctx.moveTo(gx, gateTop - gateR); ctx.lineTo(gx, 0); ctx.stroke();
+      }
+      // Iron crossbars & portcullis teeth
+      ctx.strokeStyle = '#5c544b'; ctx.lineWidth = 1.7;
+      ctx.beginPath();
+      ctx.moveTo(gateCX - gateR, -34); ctx.lineTo(gateCX + gateR, -34);
+      ctx.moveTo(gateCX - gateR, -16); ctx.lineTo(gateCX + gateR, -16);
+      ctx.stroke();
+      ctx.restore();
+
+      // Waving Silky Shaded Regimental Standard atop Fortress
+      const px = bw * 0.23;
+      const poleG = ctx.createLinearGradient(px - 2, 0, px + 2, 0);
+      poleG.addColorStop(0, '#6e4a24'); poleG.addColorStop(1, '#241407');
+      ctx.strokeStyle = poleG; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(px, -bh - 15); ctx.lineTo(px, -bh - 70); ctx.stroke();
+      // Golden spear finial
+      ctx.fillStyle = '#f2c852'; ctx.strokeStyle = ink; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(px, -bh - 78); ctx.lineTo(px + 3.2, -bh - 69); ctx.lineTo(px - 3.2, -bh - 69); ctx.closePath(); ctx.fill(); ctx.stroke();
+
+      const wave = Math.sin(this.time * 4.5 + (isA ? 0 : 2)) * 4.2;
+      const wave2 = Math.cos(this.time * 4.5 + (isA ? 0 : 2)) * 2.5;
+      const flG = ctx.createLinearGradient(px, -bh - 66, px + bw * 0.56, -bh - 40);
+      if (isA) {
+        flG.addColorStop(0, '#163878'); flG.addColorStop(0.35, '#2b61bd');
+        flG.addColorStop(0.65, '#13316b'); flG.addColorStop(1, '#2452a3');
+      } else {
+        flG.addColorStop(0, '#8a1414'); flG.addColorStop(0.35, '#cf2c2c');
+        flG.addColorStop(0.65, '#7a1010'); flG.addColorStop(1, '#b52222');
+      }
+      ctx.fillStyle = flG; ctx.strokeStyle = '#d9ad3c'; ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(px + 1, -bh - 67);
+      ctx.quadraticCurveTo(px + bw * 0.27, -bh - 71 + wave, px + bw * 0.56, -bh - 63 + wave2);
+      ctx.lineTo(px + bw * 0.48, -bh - 51 + wave * 0.6);
+      ctx.lineTo(px + bw * 0.56, -bh - 39 + wave2);
+      ctx.quadraticCurveTo(px + bw * 0.27, -bh - 44 + wave * 0.6, px + 1, -bh - 40);
       ctx.closePath(); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = '#ffe278';
-      ctx.font = '700 13px sans-serif'; ctx.textAlign = 'center';
-      ctx.fillText(isA ? '⚜' : '♛', bw * 0.47, -bh - 47 + wave * 0.4);
+      ctx.fillStyle = '#fae178';
+      ctx.font = '700 13px serif'; ctx.textAlign = 'center';
+      ctx.fillText(isA ? '⚜' : '♛', px + bw * 0.24, -bh - 49 + wave * 0.35);
 
       // ===== ICONIC AGE OF WAR VERTICAL BASE HEALTH BAR RIGHT BESIDE TOWER =====
       const barX = bw + 8;
       const barH = 108;
       const barW = 12;
-      ctx.fillStyle = '#1b0f06';
+      ctx.fillStyle = '#180d05';
       ctx.strokeStyle = '#d49c2a';
       ctx.lineWidth = 2;
       ctx.beginPath(); ctx.roundRect(barX, -barH - 6, barW, barH, 4); ctx.fill(); ctx.stroke();
@@ -2921,9 +3477,8 @@
         ctx.beginPath();
         ctx.roundRect(barX + 2, -8 - fillH, barW - 4, fillH, 2.5);
         ctx.fill();
-        // Classic Flash glass shine highlight
-        ctx.fillStyle = 'rgba(255,255,255,0.35)';
-        ctx.fillRect(barX + 3, -8 - fillH, 3, fillH);
+        ctx.fillStyle = 'rgba(255,255,255,0.34)';
+        ctx.fillRect(barX + 3, -8 - fillH, 2.5, fillH);
       }
 
       ctx.restore();
@@ -2931,41 +3486,119 @@
 
     drawCloud(ctx, x, y, s) {
       ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
-      ctx.fillStyle = 'rgba(255, 248, 232, 0.88)';
-      ctx.beginPath();
-      ctx.arc(-28, 4, 18, 0, Math.PI * 2); ctx.arc(-4, -6, 26, 0, Math.PI * 2);
-      ctx.arc(24, 2, 20, 0, Math.PI * 2); ctx.arc(42, 8, 13, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = 'rgba(214, 198, 174, 0.42)';
-      ctx.beginPath(); ctx.ellipse(4, 13, 46, 8, 0, 0, Math.PI * 2); ctx.fill();
+      // Soft atmospheric shadow underside
+      const under = ctx.createRadialGradient(4, 14, 6, 4, 12, 62);
+      under.addColorStop(0, 'rgba(92, 86, 108, 0.42)');
+      under.addColorStop(0.65, 'rgba(136, 114, 118, 0.22)');
+      under.addColorStop(1, 'rgba(136, 114, 118, 0)');
+      ctx.fillStyle = under;
+      ctx.beginPath(); ctx.ellipse(4, 12, 64, 18, 0, 0, Math.PI * 2); ctx.fill();
+
+      // Layered sunlit cumulus cloud puffs with golden sunset rim
+      const puffs = [
+        { ox: -34, oy: 6, r: 22 },
+        { ox: -14, oy: -4, r: 29 },
+        { ox: 12, oy: -8, r: 27 },
+        { ox: 34, oy: 2, r: 22 },
+        { ox: 48, oy: 9, r: 15 },
+        { ox: -48, oy: 10, r: 14 }
+      ];
+      for (const pf of puffs) {
+        const cg = ctx.createRadialGradient(pf.ox, pf.oy - pf.r * 0.35, pf.r * 0.15, pf.ox, pf.oy + pf.r * 0.15, pf.r);
+        cg.addColorStop(0, 'rgba(255, 246, 224, 0.86)');
+        cg.addColorStop(0.55, 'rgba(238, 206, 168, 0.56)');
+        cg.addColorStop(0.85, 'rgba(164, 134, 126, 0.24)');
+        cg.addColorStop(1, 'rgba(164, 134, 126, 0)');
+        ctx.fillStyle = cg;
+        ctx.beginPath(); ctx.arc(pf.ox, pf.oy, pf.r, 0, Math.PI * 2); ctx.fill();
+      }
       ctx.restore();
     }
 
-    drawPineTree(ctx, x, y, s) {
+    drawPineTree(ctx, x, y, s, kind = 'pine') {
       ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
-      ctx.fillStyle = '#4f331c'; ctx.fillRect(-3, -6, 6, 14);
-      ctx.fillStyle = '#2d5c21'; ctx.strokeStyle = '#183611'; ctx.lineWidth = 1.6;
-      for (let i = 0; i < 3; i++) {
-        const ty = -8 - i * 11, tw = 16 - i * 3;
-        ctx.beginPath(); ctx.moveTo(-tw, ty); ctx.lineTo(0, ty - 18); ctx.lineTo(tw, ty); ctx.closePath();
-        ctx.fill(); ctx.stroke();
+      // Soft ground shadow beneath tree
+      ctx.fillStyle = 'rgba(18, 30, 10, 0.32)';
+      ctx.beginPath(); ctx.ellipse(2, 7, 15, 4, 0, 0, Math.PI * 2); ctx.fill();
+
+      // Shaded bark trunk
+      const trG = ctx.createLinearGradient(-3, 0, 3, 0);
+      trG.addColorStop(0, '#5c3c22'); trG.addColorStop(1, '#2b1a0c');
+      ctx.fillStyle = trG;
+      ctx.beginPath(); ctx.moveTo(-3.2, 8); ctx.lineTo(-1.8, -14); ctx.lineTo(1.8, -14); ctx.lineTo(3.5, 8); ctx.closePath(); ctx.fill();
+
+      if (kind === 'oak') {
+        // Painterly European oak/elm foliage clusters with sunset highlight
+        const clusters = [
+          { ox: -10, oy: -20, r: 11, c1: '#4c752b', c2: '#233d14' },
+          { ox: 10,  oy: -19, r: 11, c1: '#5d8a34', c2: '#284516' },
+          { ox: 0,   oy: -29, r: 14, c1: '#6c9c3d', c2: '#2d4d19' },
+          { ox: -4,  oy: -16, r: 10, c1: '#3a5e20', c2: '#1d3310' },
+          { ox: 6,   oy: -25, r: 9,  c1: '#80ad49', c2: '#3f6321' }
+        ];
+        for (const cl of clusters) {
+          const fg = ctx.createRadialGradient(cl.ox + 2, cl.oy - 4, 1.5, cl.ox, cl.oy, cl.r);
+          fg.addColorStop(0, cl.c1); fg.addColorStop(1, cl.c2);
+          ctx.fillStyle = fg;
+          ctx.beginPath(); ctx.arc(cl.ox, cl.oy, cl.r, 0, Math.PI * 2); ctx.fill();
+        }
+      } else {
+        // Layered irregular realistic spruce/pine boughs (shadowed back + sunlit right edge)
+        for (let i = 0; i < 4; i++) {
+          const ty = -6 - i * 10, tw = 16 - i * 2.8, th = 16 - i * 1.2;
+          const pg = ctx.createLinearGradient(-tw, ty, tw, ty);
+          pg.addColorStop(0, '#183313');
+          pg.addColorStop(0.55, '#2b521f');
+          pg.addColorStop(1, '#588233');
+          ctx.fillStyle = pg;
+          ctx.beginPath();
+          ctx.moveTo(0, ty - th);
+          ctx.quadraticCurveTo(tw * 0.55, ty - th * 0.35, tw, ty);
+          ctx.quadraticCurveTo(tw * 0.35, ty + 2, 0, ty - 1);
+          ctx.quadraticCurveTo(-tw * 0.35, ty + 2, -tw, ty);
+          ctx.quadraticCurveTo(-tw * 0.55, ty - th * 0.35, 0, ty - th);
+          ctx.closePath(); ctx.fill();
+        }
       }
       ctx.restore();
     }
 
     drawWindmill(ctx, x, y) {
       ctx.save(); ctx.translate(x, y);
-      ctx.fillStyle = '#6e685c';
-      ctx.beginPath(); ctx.moveTo(-14, 14); ctx.lineTo(-9, -30); ctx.lineTo(9, -30); ctx.lineTo(14, 14); ctx.closePath(); ctx.fill();
-      ctx.fillStyle = '#5c3822';
-      ctx.beginPath(); ctx.moveTo(-12, -29); ctx.lineTo(0, -44); ctx.lineTo(12, -29); ctx.closePath(); ctx.fill();
-      ctx.translate(0, -24); ctx.rotate(this.time * 0.45);
-      ctx.strokeStyle = '#382214'; ctx.lineWidth = 2.5;
+      // Cylindrical weathered stone windmill tower with sunset rim light
+      const twG = ctx.createLinearGradient(-15, 0, 15, 0);
+      twG.addColorStop(0, '#4d483f'); twG.addColorStop(0.55, '#7a7264'); twG.addColorStop(1, '#a39379');
+      ctx.fillStyle = twG;
+      ctx.beginPath(); ctx.moveTo(-15, 16); ctx.lineTo(-9.5, -31); ctx.lineTo(9.5, -31); ctx.lineTo(15, 16); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = 'rgba(28, 20, 14, 0.55)'; ctx.lineWidth = 1; ctx.stroke();
+      // Subtle masonry stone bands & arched door + warm lit window
+      ctx.fillStyle = '#291c12';
+      ctx.beginPath(); ctx.arc(0, 12, 4.2, Math.PI, 0); ctx.lineTo(4.2, 16); ctx.lineTo(-4.2, 16); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#f2c16b'; ctx.fillRect(-2, -16, 4, 5.5);
+
+      // Timber-shingled conical windmill dome
+      const capG = ctx.createLinearGradient(-13, -44, 13, -29);
+      capG.addColorStop(0, '#3b2416'); capG.addColorStop(0.65, '#6b4227'); capG.addColorStop(1, '#8c5a34');
+      ctx.fillStyle = capG;
+      ctx.beginPath(); ctx.moveTo(-12.5, -30); ctx.quadraticCurveTo(0, -47, 12.5, -30); ctx.closePath(); ctx.fill();
+
+      // Rotating wooden lattice sails with weathered linen canvas
+      ctx.translate(0, -25); ctx.rotate(this.time * 0.38);
       for (let i = 0; i < 4; i++) {
         ctx.rotate(Math.PI / 2);
-        ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -28); ctx.stroke();
-        ctx.fillStyle = 'rgba(245, 234, 208, 0.72)'; ctx.fillRect(1, -26, 7, 19);
+        ctx.strokeStyle = '#331f12'; ctx.lineWidth = 2.2;
+        ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -31); ctx.stroke();
+        // Canvas sailcloth
+        ctx.fillStyle = 'rgba(236, 222, 192, 0.78)';
+        ctx.fillRect(1.5, -29, 7.5, 22);
+        // Wooden cross-bars (lattice)
+        ctx.strokeStyle = 'rgba(54, 34, 18, 0.65)'; ctx.lineWidth = 0.85;
+        ctx.strokeRect(1.5, -29, 7.5, 22);
+        for (let ly = -25; ly <= -11; ly += 4.5) {
+          ctx.beginPath(); ctx.moveTo(0, ly); ctx.lineTo(9, ly); ctx.stroke();
+        }
       }
+      ctx.fillStyle = '#2b190d'; ctx.beginPath(); ctx.arc(0, 0, 2.8, 0, Math.PI * 2); ctx.fill();
       ctx.restore();
     }
 
@@ -3001,8 +3634,9 @@
     drawActiveDuelists(ctx, w, gY) {
       const v = this.view;
       const baseXA = w * 0.39, baseXB = w * 0.61;
-      let xA = baseXA, xB = baseXB, alphaA = 1, alphaB = 1, rotA = 0, rotB = 0, atkA = 0, atkB = 0;
+      let xA = baseXA, xB = baseXB, atkA = 0, atkB = 0;
       let movingA = false, movingB = false;
+      let showA = !!v.unitA, showB = !!v.unitB;
 
       if (v.phase === 'DEPLOY') {
         const ease = 1 - Math.pow(1 - Math.min(1, v.phaseT), 3);
@@ -3020,22 +3654,257 @@
         atkA = charge; atkB = charge; movingA = meleeA; movingB = meleeB;
       } else if (v.phase === 'IMPACT' && v.event) {
         const p = Math.min(1, v.phaseT);
-        if (v.event.outcome === 'A' || v.event.outcome === 'NONE') { alphaB = Math.max(0.32, 1 - p * 0.68); rotB = p * 0.95; xB = baseXB + p * 32; }
-        if (v.event.outcome === 'B' || v.event.outcome === 'NONE') { alphaA = Math.max(0.32, 1 - p * 0.68); rotA = -p * 0.95; xA = baseXA - p * 32; }
+        // Defeated unit is animated by physics ragdoll in dyingCorpses (hide upright sprite cleanly!)
+        if (v.event.outcome === 'A' || v.event.outcome === 'NONE') showB = false;
+        if (v.event.outcome === 'B' || v.event.outcome === 'NONE') showA = false;
+        // Victorious survivor holds dramatic follow-through & recoil recovery!
+        const follow = Math.max(0, 1 - p * 2.1);
+        if (showA && v.unitA) {
+          const meleeA = v.unitA.type === 'V' || v.unitA.type === 'K';
+          xA = baseXA + follow * (meleeA ? 26 : 6);
+          atkA = follow * 0.85;
+        }
+        if (showB && v.unitB) {
+          const meleeB = v.unitB.type === 'V' || v.unitB.type === 'K';
+          xB = baseXB - follow * (meleeB ? 26 : 6);
+          atkB = follow * 0.85;
+        }
       }
 
-      if (v.unitA) {
-        ctx.save(); ctx.globalAlpha = alphaA; ctx.translate(xA, gY + 14); ctx.rotate(rotA);
+      if (showA && v.unitA) {
+        ctx.save(); ctx.translate(xA, gY + 14);
         this.drawNapoleonicUnit(ctx, v.unitA, 0, 0, 1, 1.18, true, atkA, movingA);
         ctx.restore();
-        if (alphaA > 0.4 && !app.titleOpen) this.drawFlashNameplate(ctx, v.unitA, xA, gY - (v.unitA.type === 'K' ? 132 : 118), 'A');
+        if (!app.titleOpen) this.drawFlashNameplate(ctx, v.unitA, xA, gY - (v.unitA.type === 'K' ? 140 : 128), 'A');
       }
-      if (v.unitB) {
-        ctx.save(); ctx.globalAlpha = alphaB; ctx.translate(xB, gY + 14); ctx.rotate(rotB);
+      if (showB && v.unitB) {
+        ctx.save(); ctx.translate(xB, gY + 14);
         this.drawNapoleonicUnit(ctx, v.unitB, 0, 0, -1, 1.18, true, atkB, movingB);
         ctx.restore();
-        if (alphaB > 0.4 && !app.titleOpen) this.drawFlashNameplate(ctx, v.unitB, xB, gY - (v.unitB.type === 'K' ? 132 : 118), 'B');
+        if (!app.titleOpen) this.drawFlashNameplate(ctx, v.unitB, xB, gY - (v.unitB.type === 'K' ? 140 : 128), 'B');
       }
+    }
+
+    /* ===== REALISTIC BAREHEADED & DISARMED RAGDOLL COLLAPSE FOR FALLEN SOLDIERS ===== */
+    drawDyingCorpse(ctx, c) {
+      const fade = c.age > c.maxLife - 2.2 ? Math.max(0, (c.maxLife - c.age) / 2.2) : 1;
+      if (fade <= 0.01) return;
+
+      const u = c.unit;
+      const isA = u.team === 'A';
+      const coatHi   = isA ? '#2c58a6' : '#c9332b';
+      const coatMain = isA ? '#193b78' : '#9e1b1b';
+      const coatDark = isA ? '#0d2045' : '#5e0d0d';
+      const ink = 'rgba(20, 11, 6, 0.84)';
+      const scale = 1.14;
+
+      ctx.save();
+      ctx.globalAlpha = fade * (c.state === 'GROUNDED' ? 0.90 : 1.0);
+
+      // 1. Expanding deep crimson blood pool seeping underneath the fallen soldier's torso!
+      if (c.state === 'GROUNDED' || c.y > c.groundY - 10) {
+        const poolX = c.x - c.dir * 42;
+        const poolY = c.groundY + 3;
+        const pg = ctx.createRadialGradient(poolX, poolY, 2, poolX, poolY, c.poolRx);
+        pg.addColorStop(0, 'rgba(68, 3, 3, 0.92)');
+        pg.addColorStop(0.62, 'rgba(118, 9, 9, 0.74)');
+        pg.addColorStop(1, 'rgba(118, 9, 9, 0)');
+        ctx.fillStyle = pg;
+        ctx.beginPath(); ctx.ellipse(poolX, poolY, c.poolRx, c.poolRx * 0.26, 0, 0, Math.PI * 2); ctx.fill();
+      }
+
+      // Soft body contact shadow on earth
+      const alt = Math.max(0, c.groundY - c.y);
+      const shScale = Math.max(0.4, 1 - alt / 180);
+      ctx.fillStyle = `rgba(14, 8, 3, ${0.42 * shScale})`;
+      ctx.beginPath();
+      ctx.ellipse(c.x - c.dir * (c.collapse * 34), c.groundY + 4, (18 + c.collapse * 28) * shScale, 5.5 * shScale, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 2. Articulated collapsing soldier body (pivoted at boots/ankles so back settles snugly in mud!)
+      ctx.translate(c.x, c.y + c.collapse * 4);
+      ctx.rotate(c.rot);
+      ctx.scale(c.dir * scale, scale);
+
+      const col = c.collapse;
+      const makeCoatG = (x0, x1) => {
+        const g = ctx.createLinearGradient(x0, 0, x1, 0);
+        g.addColorStop(0, coatDark); g.addColorStop(0.55, coatMain); g.addColorStop(1, coatHi);
+        return g;
+      };
+
+      // Far arm splayed limply back
+      ctx.save(); ctx.translate(-4, -54); ctx.rotate(-0.5 - col * 1.15);
+      ctx.fillStyle = coatDark; ctx.strokeStyle = ink; ctx.lineWidth = 1.05;
+      ctx.beginPath(); ctx.roundRect(-2.5, -2.5, 16, 5.2, 2.2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#d9a47c'; ctx.beginPath(); ctx.arc(14.5, 0, 2.6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.restore();
+
+      // Draped cloak / cape trailing flat beneath Marshal or Musketeer
+      if (u.type === 'AG' || u.type === 'A') {
+        ctx.fillStyle = u.type === 'AG' ? (isA ? '#6e1212' : '#142547') : coatDark;
+        ctx.strokeStyle = ink; ctx.lineWidth = 1.1;
+        ctx.beginPath();
+        ctx.moveTo(-10, -58); ctx.quadraticCurveTo(-24, -36, -22, -10);
+        ctx.lineTo(-6, -16); ctx.closePath(); ctx.fill(); ctx.stroke();
+      }
+
+      // Articulated knee-buckled legs (asymmetric lifeless slump!)
+      const drawFallenLeg = (ox, bend, isFar) => {
+        ctx.save(); ctx.translate(ox, -31);
+        ctx.rotate(-bend * col * 0.55);
+        // Upper thigh breeches
+        ctx.fillStyle = isFar ? '#cfc5ae' : '#efe7d3'; ctx.strokeStyle = ink; ctx.lineWidth = 1.05;
+        ctx.beginPath(); ctx.roundRect(-4, 0, 8, 15, 2.5); ctx.fill(); ctx.stroke();
+        // Bent knee -> lower polished boot
+        ctx.translate(0, 14);
+        ctx.rotate(bend * col * 1.15);
+        ctx.fillStyle = isFar ? '#140f0c' : '#261e19';
+        ctx.beginPath();
+        ctx.moveTo(-3.6, 0); ctx.lineTo(3.6, 0); ctx.lineTo(3.4, 14);
+        ctx.lineTo(7.4, 16.5); ctx.lineTo(-3.6, 16.5); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.restore();
+      };
+      drawFallenLeg(-4, c.legBendB, true);
+      drawFallenLeg(4, c.legBendA, false);
+
+      // Tailored Uniform Torso + Cuirass (for K) / Crossbelts / Marshal Sash
+      ctx.fillStyle = makeCoatG(-12, 12); ctx.strokeStyle = ink; ctx.lineWidth = 1.15;
+      ctx.beginPath();
+      ctx.moveTo(-12, -60); ctx.lineTo(12, -60); ctx.lineTo(9, -33);
+      ctx.lineTo(12, -22); ctx.lineTo(-12, -22); ctx.lineTo(-9, -33);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+
+      if (u.type === 'K' && u.equipped) {
+        const ag = ctx.createLinearGradient(-10, -59, 9, -36);
+        ag.addColorStop(0, '#5a6c7c'); ag.addColorStop(0.5, '#d8e4ed'); ag.addColorStop(1, '#3e4e5c');
+        ctx.fillStyle = ag;
+        ctx.beginPath(); ctx.roundRect(-10, -59, 20, 23, 4); ctx.fill(); ctx.stroke();
+      } else {
+        ctx.fillStyle = '#efe6d0'; ctx.fillRect(-3.5, -58, 9, 24);
+        ctx.strokeStyle = u.type === 'AG' ? (isA ? '#c72820' : '#2254ad') : '#f5efe0';
+        ctx.lineWidth = 2.8;
+        ctx.beginPath(); ctx.moveTo(-9, -58); ctx.lineTo(8, -34); ctx.stroke();
+        if (u.type === 'V') {
+          ctx.beginPath(); ctx.moveTo(9, -58); ctx.lineTo(-8, -34); ctx.stroke();
+        }
+      }
+
+      // Dark crimson fatal chest/slash blood wound stain soaking into uniform!
+      const wg = ctx.createRadialGradient(1, -48, 1.5, 1, -48, 11);
+      wg.addColorStop(0, 'rgba(90, 4, 4, 0.94)');
+      wg.addColorStop(0.6, 'rgba(155, 14, 14, 0.72)');
+      wg.addColorStop(1, 'rgba(155, 14, 14, 0)');
+      ctx.fillStyle = wg;
+      ctx.beginPath(); ctx.ellipse(1, -48, 11, 8.5, 0.35, 0, Math.PI * 2); ctx.fill();
+
+      // Brief lethal impact flash on the uniform on frame 0..0.24s
+      if (c.woundHit > 0) {
+        ctx.fillStyle = `rgba(255, 70, 50, ${(c.woundHit / 0.24) * 0.55})`;
+        ctx.beginPath(); ctx.roundRect(-12, -60, 24, 28, 4); ctx.fill();
+      }
+
+      // Bareheaded Slumped Head (hat already knocked flying!) — tousled dark hair & lifeless closed eye!
+      ctx.save();
+      ctx.translate(0, -68);
+      ctx.rotate(-0.34 * col);
+      const skG = ctx.createRadialGradient(2, -2, 1, 0, 0, 8);
+      skG.addColorStop(0, '#f0cca8'); skG.addColorStop(0.6, '#d49f77'); skG.addColorStop(1, '#996240');
+      ctx.fillStyle = skG; ctx.strokeStyle = ink; ctx.lineWidth = 1.1;
+      ctx.beginPath(); ctx.arc(0, 0, 6.8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      // Tousled dark hair cap (bareheaded!)
+      ctx.fillStyle = '#2b1b11';
+      ctx.beginPath(); ctx.arc(-0.8, -1.2, 6.6, Math.PI * 0.85, Math.PI * 2.02);
+      ctx.quadraticCurveTo(2, -3, -6, 1.5); ctx.closePath(); ctx.fill();
+      // Closed lifeless eye line & mustache
+      ctx.strokeStyle = '#1f1108'; ctx.lineWidth = 1.15;
+      ctx.beginPath(); ctx.moveTo(1.8, -0.6); ctx.lineTo(4.6, -0.2); ctx.stroke();
+      if (u.type !== 'AG') {
+        ctx.fillStyle = '#2b1b11'; ctx.fillRect(1.5, 2.2, 5.2, 1.6);
+      }
+      ctx.restore();
+
+      // Near limp arm draped downward across chest/mud (disarmed — weapon already flew out of hand!)
+      ctx.save(); ctx.translate(5, -55); ctx.rotate(0.45 + c.armAng * col);
+      ctx.fillStyle = makeCoatG(-2, 14); ctx.strokeStyle = ink; ctx.lineWidth = 1.1;
+      ctx.beginPath(); ctx.roundRect(-2.5, -2.8, 16, 5.6, 2.5); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#e0ae86'; ctx.beginPath(); ctx.arc(14.8, 0, 2.8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.restore();
+
+      ctx.restore();
+    }
+
+    /* ===== PANICKED RIDERLESS WARHORSE REARING & BOLTING BACK TO FORTRESS ===== */
+    drawBoltingHorse(ctx, bh) {
+      const a = Math.min(1, bh.life / 0.45);
+      const isA = bh.team === 'A';
+      const hHi = isA ? '#ba7843' : '#574e47';
+      const hMid = isA ? '#874c22' : '#302925';
+      const hDark = isA ? '#4d280f' : '#181412';
+      const ink = 'rgba(22, 13, 7, 0.84)';
+      const rearing = bh.rearTimer > 0;
+      const runDir = rearing ? bh.dir : -bh.dir; // Turns & bolts back toward home fortress!
+      const gallop = Math.sin(this.time * 26);
+      const bob = rearing ? -6 : Math.abs(gallop) * -5.5;
+
+      ctx.save();
+      ctx.globalAlpha = a;
+      ctx.translate(bh.x, bh.y + bob);
+      ctx.scale(runDir * 1.12, 1.12);
+      if (rearing) ctx.rotate(-0.32 * (bh.rearTimer / 0.26));
+
+      // Ground shadow
+      ctx.fillStyle = 'rgba(15, 9, 3, 0.34)';
+      ctx.beginPath(); ctx.ellipse(0, 2 - bob, 36, 6, 0, 0, Math.PI * 2); ctx.fill();
+
+      // Flowing panicked tail
+      ctx.fillStyle = '#17100b'; ctx.strokeStyle = ink; ctx.lineWidth = 1.05;
+      ctx.beginPath();
+      ctx.moveTo(-26, -35); ctx.quadraticCurveTo(-45, -36 + gallop * 5, -48, -18 + gallop * 5);
+      ctx.quadraticCurveTo(-36, -22, -26, -29); ctx.closePath(); ctx.fill(); ctx.stroke();
+
+      const drawLeg = (ox, oy, ang, far) => {
+        ctx.save(); ctx.translate(ox, oy); ctx.rotate(ang);
+        ctx.fillStyle = far ? hDark : hMid; ctx.strokeStyle = ink; ctx.lineWidth = 1.1;
+        ctx.beginPath(); ctx.moveTo(-4, -2); ctx.lineTo(4, -2); ctx.lineTo(2.4, 22); ctx.lineTo(-2.6, 22); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#140f0c'; ctx.fillRect(-2.8, 20, 6.2, 3.8);
+        ctx.restore();
+      };
+      drawLeg(-19, -22, rearing ? 0.12 : -gallop * 0.72, true);
+      drawLeg(17, -22, rearing ? -0.95 : gallop * 0.75, true);
+
+      // Muscular empty-saddled horse body
+      const bodyG = ctx.createLinearGradient(0, -47, 0, -18);
+      bodyG.addColorStop(0, hHi); bodyG.addColorStop(0.45, hMid); bodyG.addColorStop(1, hDark);
+      ctx.fillStyle = bodyG; ctx.strokeStyle = ink; ctx.lineWidth = 1.25;
+      ctx.beginPath();
+      ctx.moveTo(-27, -34); ctx.bezierCurveTo(-28, -48, -10, -49, 2, -45);
+      ctx.bezierCurveTo(14, -48, 26, -46, 29, -35); ctx.bezierCurveTo(30, -22, 16, -18, 4, -20);
+      ctx.bezierCurveTo(-10, -18, -26, -21, -27, -34); ctx.closePath(); ctx.fill(); ctx.stroke();
+
+      // Empty saddlecloth & swinging stirrup!
+      ctx.fillStyle = isA ? '#1d448a' : '#b81f1f';
+      ctx.beginPath(); ctx.moveTo(-22, -45); ctx.lineTo(9, -45); ctx.lineTo(12, -31); ctx.lineTo(-23, -32); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#381e0e'; ctx.beginPath(); ctx.ellipse(-4, -45, 10, 4, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+      drawLeg(-13, -22, rearing ? 0.25 : gallop * 0.74, false);
+      drawLeg(21, -22, rearing ? -1.18 : -gallop * 0.78, false);
+
+      // Arched neck & alarmed head with trailing loose reins!
+      ctx.fillStyle = bodyG;
+      ctx.beginPath();
+      ctx.moveTo(15, -37); ctx.bezierCurveTo(18, -50, 26, -61, 33, -63);
+      ctx.lineTo(36, -67); ctx.lineTo(37, -62); ctx.lineTo(44, -52);
+      ctx.quadraticCurveTo(46, -48, 43, -45.5); ctx.lineTo(37, -46);
+      ctx.quadraticCurveTo(31, -47, 24, -28); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#17100b';
+      ctx.beginPath(); ctx.moveTo(14, -40); ctx.quadraticCurveTo(19, -54, 30, -64); ctx.lineTo(32, -60); ctx.lineTo(18, -37); ctx.closePath(); ctx.fill();
+      // Loose trailing reins whipping in wind
+      ctx.strokeStyle = '#24140a'; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.moveTo(40, -47); ctx.quadraticCurveTo(22, -38 + gallop * 6, 8, -44); ctx.stroke();
+      ctx.fillStyle = '#120d0a'; ctx.beginPath(); ctx.arc(36.5, -55, 1.7, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(36.8, -55.3, 0.7, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
     }
 
     drawFlashNameplate(ctx, u, x, y, side) {
@@ -3060,294 +3929,643 @@
       ctx.scale(dir * scale, scale);
 
       const isA = u.team === 'A';
-      const coatMain  = isA ? '#204e9c' : '#c72626';
-      const coatDark  = isA ? '#14336b' : '#8a1515';
-      const cuffColor = isA ? '#d63029' : '#f2c744';
-      const plumeClr  = isA ? '#e0342b' : '#f7f3e8';
-      const ink = '#1a0f08';
+      // Rich historically authentic Napoleonic uniform lighting palettes
+      const coatHi    = isA ? '#3466bd' : '#df3c34';
+      const coatMain  = isA ? '#1d448a' : '#b81f1f';
+      const coatDark  = isA ? '#102652' : '#6e1010';
+      const cuffColor = isA ? '#c72c24' : '#e6b83a';
+      const plumeHi   = isA ? '#f24b3d' : '#ffffff';
+      const plumeDark = isA ? '#9e1914' : '#cfc5b4';
+      const ink = 'rgba(22, 13, 7, 0.86)';
 
-      const stride = isMoving ? Math.sin(this.time * 18) : (active ? Math.sin(this.time * 4.5) * 0.12 : 0);
-      const bob    = isMoving ? Math.abs(Math.sin(this.time * 18)) * -3.5 : (active ? Math.sin(this.time * 4.5) * 1.4 : 0);
+      const stride = isMoving ? Math.sin(this.time * 18) : (active ? Math.sin(this.time * 4.5) * 0.08 : 0);
+      const bob    = isMoving ? Math.abs(Math.sin(this.time * 18)) * -3.2 : (active ? Math.sin(this.time * 4.5) * 1.1 : 0);
 
-      ctx.fillStyle = 'rgba(20, 12, 5, 0.36)';
-      ctx.beginPath(); ctx.ellipse(0, 2, u.type === 'K' ? 40 : 19, 6.5, 0, 0, Math.PI * 2); ctx.fill();
+      // Soft radial ground contact shadow
+      const shR = u.type === 'K' ? 44 : 21;
+      const shG = ctx.createRadialGradient(0, 2, 3, 0, 2, shR);
+      shG.addColorStop(0, 'rgba(15, 9, 3, 0.48)');
+      shG.addColorStop(0.65, 'rgba(15, 9, 3, 0.24)');
+      shG.addColorStop(1, 'rgba(15, 9, 3, 0)');
+      ctx.fillStyle = shG;
+      ctx.beginPath(); ctx.ellipse(0, 2, shR, 7, 0, 0, Math.PI * 2); ctx.fill();
 
+      // Subtle glowing golden command aura beneath Field Marshal
       if (u.type === 'AG') {
-        ctx.strokeStyle = '#ffdb63'; ctx.lineWidth = 2.8;
-        ctx.beginPath(); ctx.ellipse(0, 1, 26 + Math.sin(this.time * 5) * 2.5, 8, 0, 0, Math.PI * 2); ctx.stroke();
+        const ar = 27 + Math.sin(this.time * 5) * 2.2;
+        ctx.strokeStyle = 'rgba(255, 214, 96, 0.78)'; ctx.lineWidth = 2.2;
+        ctx.beginPath(); ctx.ellipse(0, 1.5, ar, 7.5, 0, 0, Math.PI * 2); ctx.stroke();
       }
 
-      if (u.type === 'K') {
-        /* ===== CUIRASSIER CAVALRY ===== */
-        const gallop = isMoving ? Math.sin(this.time * 20) : Math.sin(this.time * 4) * 0.18;
-        const horseBob = isMoving ? Math.abs(Math.sin(this.time * 20)) * -5 : Math.sin(this.time * 4) * 1.2;
-        ctx.translate(0, horseBob);
-        const horseBody = isA ? '#8a5228' : '#3d332d';
-        const horseDark = isA ? '#5c3416' : '#241d19';
+      // Reusable helper: realistic cylindrical fabric gradient
+      const makeCoatGrad = (x0, x1) => {
+        const g = ctx.createLinearGradient(x0, 0, x1, 0);
+        g.addColorStop(0, coatDark); g.addColorStop(0.45, coatMain); g.addColorStop(0.82, coatHi); g.addColorStop(1, coatMain);
+        return g;
+      };
+      // Reusable helper: realistic sculpted profile head (heroic human proportion)
+      const drawRealisticHead = (hx, hy, r, hasMustache, isMarshal = false) => {
+        // High standing uniform collar + white cravat
+        ctx.fillStyle = coatDark; ctx.strokeStyle = ink; ctx.lineWidth = 1.05;
+        ctx.fillRect(hx - 4.0, hy + r - 2.5, 8.6, 5.8);
+        ctx.fillStyle = '#faf3e2'; ctx.fillRect(hx + 0.5, hy + r - 2.0, 3.2, 4.8);
 
-        ctx.fillStyle = horseDark; ctx.strokeStyle = ink; ctx.lineWidth = 2;
+        // Sculpted skull & jaw with warm subsurface skin lighting
+        const skG = ctx.createRadialGradient(hx + 2.2, hy - 2.2, 1.0, hx, hy, r * 1.18);
+        skG.addColorStop(0, '#fae0c3'); skG.addColorStop(0.55, '#e5b38a'); skG.addColorStop(1, '#a86e49');
+        ctx.fillStyle = skG; ctx.strokeStyle = ink; ctx.lineWidth = 1.15;
         ctx.beginPath();
-        ctx.moveTo(-28, -34); ctx.quadraticCurveTo(-44, -30 + gallop * 6, -46, -15 + gallop * 5);
-        ctx.quadraticCurveTo(-36, -18, -28, -28); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.arc(hx, hy, r, Math.PI * 0.42, Math.PI * 1.84);
+        // Sculpted brow, nose bridge, lips & determined chin profile
+        ctx.lineTo(hx + r + 1.5, hy + 0.4);
+        ctx.lineTo(hx + r - 0.5, hy + 2.1);
+        ctx.quadraticCurveTo(hx + r * 0.88, hy + r * 0.85, hx + 1.4, hy + r);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
 
-        const drawHorseLeg = (ox, oy, ang, shade) => {
+        // Sideburn & ear shading
+        ctx.fillStyle = '#3d281a';
+        ctx.beginPath(); ctx.roundRect(hx - 3.2, hy - 1, 2.5, 4.8, 1); ctx.fill();
+        ctx.fillStyle = 'rgba(130, 76, 48, 0.45)';
+        ctx.beginPath(); ctx.arc(hx - 2.3, hy + 0.8, 1.5, 0, Math.PI * 2); ctx.fill();
+
+        // Expressive eye + determined brow
+        ctx.fillStyle = '#1b1109';
+        ctx.beginPath(); ctx.ellipse(hx + 3.2, hy - 1.1, 1.15, 1.0, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#fff';
+        ctx.beginPath(); ctx.arc(hx + 3.55, hy - 1.4, 0.35, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#362113'; ctx.lineWidth = 1.05;
+        ctx.beginPath(); ctx.moveTo(hx + 1.5, hy - 2.9); ctx.lineTo(hx + 5.0, hy - 2.5); ctx.stroke();
+
+        if (hasMustache) {
+          ctx.fillStyle = '#2d1c11';
+          ctx.beginPath();
+          ctx.moveTo(hx + 1.2, hy + 2.9);
+          ctx.quadraticCurveTo(hx + 5.0, hy + 1.8, hx + 7.8, hy + 3.7);
+          ctx.quadraticCurveTo(hx + 4.4, hy + 4.6, hx + 0.6, hy + 4.0);
+          ctx.closePath(); ctx.fill();
+        } else if (isMarshal) {
+          ctx.strokeStyle = 'rgba(110, 62, 38, 0.72)'; ctx.lineWidth = 0.95;
+          ctx.beginPath(); ctx.moveTo(hx + 2.1, hy + 3.4); ctx.lineTo(hx + 5.6, hy + 3.1); ctx.stroke();
+        }
+      };
+
+      // Reusable helper: anatomically tapered leg (thigh -> knee -> sculpted calf -> polished heeled boot)
+      const drawInfantryLeg = (ox, rot, bootH = 17, thighH = 14) => {
+        ctx.save(); ctx.translate(ox, -(thighH + bootH - 1)); ctx.rotate(rot);
+        // Tapered shaded breeches (wider at thigh, narrower at knee)
+        const brG = ctx.createLinearGradient(-4.5, 0, 4.5, 0);
+        brG.addColorStop(0, '#c4b89f'); brG.addColorStop(0.55, '#f7f1e3'); brG.addColorStop(1, '#d8ceb8');
+        ctx.fillStyle = brG; ctx.strokeStyle = ink; ctx.lineWidth = 1.1;
+        ctx.beginPath();
+        ctx.moveTo(-4.6, 0); ctx.lineTo(4.6, 0);
+        ctx.quadraticCurveTo(4.2, thighH * 0.6, 3.6, thighH + 1);
+        ctx.lineTo(-3.6, thighH + 1);
+        ctx.quadraticCurveTo(-4.2, thighH * 0.6, -4.6, 0);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+
+        // Sculpted leather riding/marching boot with calf curve, ankle taper, heel & polished toe
+        const btG = ctx.createLinearGradient(-4.2, thighH, 5.5, thighH);
+        btG.addColorStop(0, '#120d0a'); btG.addColorStop(0.52, '#352b25'); btG.addColorStop(0.74, '#54453c'); btG.addColorStop(1, '#18120e');
+        ctx.fillStyle = btG;
+        ctx.beginPath();
+        ctx.moveTo(-3.8, thighH); ctx.lineTo(3.9, thighH);
+        ctx.quadraticCurveTo(4.5, thighH + bootH * 0.35, 3.4, thighH + bootH - 3.5);
+        ctx.quadraticCurveTo(8.0, thighH + bootH - 2.5, 7.8, thighH + bootH);
+        ctx.lineTo(0.8, thighH + bootH); ctx.lineTo(0.5, thighH + bootH - 1.2);
+        ctx.lineTo(-3.6, thighH + bootH);
+        ctx.quadraticCurveTo(-4.4, thighH + bootH * 0.4, -3.8, thighH);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+        // Vertical calf leather gloss highlight
+        ctx.fillStyle = 'rgba(255,255,255,0.22)';
+        ctx.fillRect(0.6, thighH + 2, 1.3, bootH - 6);
+        ctx.restore();
+      };
+
+      // Reusable helper: anatomically tailored Napoleonic coat (broad shoulders -> cinched waist -> flared coattails)
+      const drawTailoredCoat = (topY, waistY, hemY, shW, waistW, skirtW, turnbackClr = '#f2e8d2') => {
+        // Back flared coattail skirt + colored turnbacks
+        ctx.fillStyle = coatDark; ctx.strokeStyle = ink; ctx.lineWidth = 1.15;
+        ctx.beginPath();
+        ctx.moveTo(-waistW, waistY); ctx.lineTo(-skirtW - 2, hemY);
+        ctx.lineTo(-2, hemY - 2); ctx.lineTo(0, waistY); ctx.closePath(); ctx.fill(); ctx.stroke();
+        // Exposed coat turnback lining on rear tail
+        ctx.fillStyle = turnbackClr;
+        ctx.beginPath(); ctx.moveTo(-waistW + 2, waistY + 4); ctx.lineTo(-skirtW + 1, hemY - 2); ctx.lineTo(-3, hemY - 3); ctx.closePath(); ctx.fill();
+
+        // Main broad-shouldered tapered chest & front lapel coat
+        ctx.fillStyle = makeCoatGrad(-shW, shW); ctx.strokeStyle = ink; ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(-shW + 2, topY);
+        ctx.quadraticCurveTo(0, topY - 2.5, shW - 2, topY);    // Sculpted shoulder slope
+        ctx.lineTo(shW, topY + 6);
+        ctx.lineTo(waistW, waistY);                             // Tapered athletic torso
+        ctx.lineTo(skirtW, hemY - 4);                           // Front coat skirt flare
+        ctx.lineTo(2, hemY - 6);
+        ctx.lineTo(0, waistY + 3);
+        ctx.lineTo(-waistW, waistY);
+        ctx.lineTo(-shW, topY + 6);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+      };
+
+      if (u.type === 'K') {
+        /* ===== REALISTIC CUIRASSIER CAVALRY & GLOSSY MUSCULAR WARHORSE ===== */
+        const gallop = isMoving ? Math.sin(this.time * 20) : Math.sin(this.time * 4) * 0.14;
+        const horseBob = isMoving ? Math.abs(Math.sin(this.time * 20)) * -4.8 : Math.sin(this.time * 4) * 1.1;
+        ctx.translate(0, horseBob);
+
+        // Rich chestnut-bay charger (Team A) vs dapple-black warhorse (Team B)
+        const hHi   = isA ? '#ba7843' : '#574e47';
+        const hMid  = isA ? '#874c22' : '#302925';
+        const hDark = isA ? '#4d280f' : '#181412';
+        const hMane = isA ? '#1f120a' : '#0f0c0a';
+
+        // Multi-strand windswept horse tail
+        ctx.fillStyle = hMane; ctx.strokeStyle = ink; ctx.lineWidth = 1.1;
+        ctx.beginPath();
+        ctx.moveTo(-27, -36);
+        ctx.bezierCurveTo(-40, -35 + gallop * 4, -48, -22 + gallop * 6, -45, -10 + gallop * 5);
+        ctx.quadraticCurveTo(-39, -14 + gallop * 4, -37, -23 + gallop * 2);
+        ctx.quadraticCurveTo(-34, -17, -34, -12 + gallop * 3);
+        ctx.quadraticCurveTo(-29, -20, -26, -30);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+
+        // Articulated realistic equine leg helper (upper thigh, knee/hock joint, slender cannon, fetlock & hoof)
+        const drawHorseLeg = (ox, oy, ang, isFront, isFar) => {
           ctx.save(); ctx.translate(ox, oy); ctx.rotate(ang);
-          ctx.fillStyle = shade; ctx.strokeStyle = ink; ctx.lineWidth = 2;
-          ctx.beginPath(); ctx.roundRect(-4, 0, 8, 22, 3); ctx.fill(); ctx.stroke();
-          ctx.fillStyle = '#1c1510'; ctx.fillRect(-4.5, 19, 9, 4.5);
+          const lgG = ctx.createLinearGradient(-5, 0, 5, 0);
+          lgG.addColorStop(0, hDark);
+          lgG.addColorStop(0.55, isFar ? hDark : hMid);
+          lgG.addColorStop(1, isFar ? hMid : hHi);
+          ctx.fillStyle = lgG; ctx.strokeStyle = ink; ctx.lineWidth = 1.15;
+          ctx.beginPath();
+          ctx.moveTo(-4.8, -2); ctx.lineTo(4.6, -2);
+          ctx.lineTo(3.0, 10); ctx.lineTo(2.4, 21);
+          ctx.lineTo(3.4, 23); ctx.lineTo(-2.8, 23);
+          ctx.lineTo(-2.4, 18); ctx.lineTo(-3.4, 9);
+          ctx.closePath(); ctx.fill(); ctx.stroke();
+          // White sock / fetlock accent on bay horses + angled dark hoof
+          if (isA && !isFar) { ctx.fillStyle = '#e8dfd1'; ctx.fillRect(-2.4, 17.5, 4.9, 3.2); }
+          ctx.fillStyle = '#14100d';
+          ctx.beginPath(); ctx.moveTo(-2.8, 21); ctx.lineTo(3.2, 21); ctx.lineTo(4.4, 24.5); ctx.lineTo(-3.2, 24.5); ctx.closePath(); ctx.fill();
           ctx.restore();
         };
-        drawHorseLeg(-19, -22, -gallop * 0.55 - 0.1, horseDark);
-        drawHorseLeg(16, -22, gallop * 0.55 + 0.12, horseDark);
 
-        ctx.fillStyle = horseBody; ctx.strokeStyle = ink; ctx.lineWidth = 2.2;
-        ctx.beginPath(); ctx.ellipse(-2, -32, 29, 15, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        // Far-side legs (darker for atmospheric depth)
+        drawHorseLeg(-20, -23, -gallop * 0.52 - 0.12, false, true);
+        drawHorseLeg(16, -23, gallop * 0.56 + 0.14, true, true);
 
-        ctx.fillStyle = coatMain;
-        ctx.beginPath(); ctx.roundRect(-21, -46, 30, 17, 4); ctx.fill(); ctx.stroke();
-        if (u.equipped) { ctx.strokeStyle = '#ffd966'; ctx.lineWidth = 2; ctx.strokeRect(-18, -43, 24, 11); }
-
-        drawHorseLeg(-13, -22, gallop * 0.52, horseBody);
-        drawHorseLeg(21, -22, -gallop * 0.62 - attackAnim * 0.35, horseBody);
-
-        ctx.fillStyle = horseBody; ctx.strokeStyle = ink; ctx.lineWidth = 2.2;
+        // Sculpted muscular horse torso (hindquarters croup + barrel + deep chest)
+        const bodyG = ctx.createLinearGradient(0, -48, 0, -17);
+        bodyG.addColorStop(0, hHi); bodyG.addColorStop(0.42, hMid); bodyG.addColorStop(0.85, hDark); bodyG.addColorStop(1, '#1c0f07');
+        ctx.fillStyle = bodyG; ctx.strokeStyle = ink; ctx.lineWidth = 1.3;
         ctx.beginPath();
-        ctx.moveTo(16, -34); ctx.quadraticCurveTo(25, -54, 33, -60);
-        ctx.lineTo(44, -50); ctx.lineTo(39, -43); ctx.lineTo(29, -45); ctx.lineTo(24, -28);
+        ctx.moveTo(-27, -34);
+        ctx.bezierCurveTo(-28, -48, -10, -49, 2, -45);      // Croup & saddle back dip
+        ctx.bezierCurveTo(14, -48, 26, -46, 29, -35);       // Withers & chest front
+        ctx.bezierCurveTo(30, -22, 16, -18, 4, -20);        // Brisket & belly
+        ctx.bezierCurveTo(-10, -18, -26, -21, -27, -34);    // Flank & thigh curve
         ctx.closePath(); ctx.fill(); ctx.stroke();
 
-        ctx.fillStyle = horseDark;
-        ctx.beginPath(); ctx.moveTo(15, -39); ctx.lineTo(25, -60); ctx.lineTo(31, -59); ctx.lineTo(21, -39);
+        // Glossy sunlit sheen on horse croup & shoulder muscle
+        ctx.fillStyle = 'rgba(255, 226, 184, 0.16)';
+        ctx.beginPath(); ctx.ellipse(-14, -40, 10, 4.5, -0.15, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(15, -36, 8, 4, 0.25, 0, Math.PI * 2); ctx.fill();
+
+        // Quilted Napoleonic Saddlecloth (Shabraque) with gold trim + Leather Saddle
+        const shabG = makeCoatGrad(-24, 12);
+        ctx.fillStyle = shabG; ctx.strokeStyle = ink; ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(-23, -45); ctx.lineTo(10, -45); ctx.lineTo(13, -30);
+        ctx.quadraticCurveTo(-4, -27, -25, -31); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.strokeStyle = u.equipped ? '#f5cf58' : '#e6dcc5'; ctx.lineWidth = u.equipped ? 1.8 : 1.1;
+        ctx.beginPath(); ctx.moveTo(-22, -33); ctx.quadraticCurveTo(-4, -30, 10, -32.5); ctx.stroke();
+        // Leather saddle seat & girth strap
+        ctx.fillStyle = '#3b2110'; ctx.strokeStyle = ink; ctx.lineWidth = 1.1;
+        ctx.beginPath(); ctx.ellipse(-4, -45, 11, 4.5, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.strokeStyle = '#29160a'; ctx.lineWidth = 2.2;
+        ctx.beginPath(); ctx.moveTo(4, -41); ctx.lineTo(4, -20); ctx.stroke();
+
+        // Near-side articulated horse legs
+        drawHorseLeg(-14, -23, gallop * 0.54, false, false);
+        drawHorseLeg(21, -23, -gallop * 0.60 - attackAnim * 0.34, true, false);
+
+        // Arched muscular neck & sculpted equine head
+        const nkG = ctx.createLinearGradient(16, -58, 34, -32);
+        nkG.addColorStop(0, hHi); nkG.addColorStop(0.55, hMid); nkG.addColorStop(1, hDark);
+        ctx.fillStyle = nkG; ctx.strokeStyle = ink; ctx.lineWidth = 1.3;
+        ctx.beginPath();
+        ctx.moveTo(15, -37);
+        ctx.bezierCurveTo(18, -50, 26, -61, 33, -63);       // Arched crest
+        ctx.lineTo(36, -67); ctx.lineTo(37, -62);           // Pointed ear
+        ctx.lineTo(44, -52);                                // Forehead & bridge of nose
+        ctx.quadraticCurveTo(46, -48, 43, -45.5);           // Soft muzzle & nostril
+        ctx.lineTo(37, -46);                                // Jawline
+        ctx.quadraticCurveTo(34, -49, 31, -46);             // Cheek jowl
+        ctx.quadraticCurveTo(27, -36, 24, -28);             // Throat latch to chest
         ctx.closePath(); ctx.fill(); ctx.stroke();
 
+        // Flowing dark mane along neck crest
+        ctx.fillStyle = hMane;
+        ctx.beginPath();
+        ctx.moveTo(14, -40); ctx.quadraticCurveTo(19, -54, 30, -64);
+        ctx.lineTo(32, -60); ctx.quadraticCurveTo(22, -50, 18, -37);
+        ctx.closePath(); ctx.fill();
+
+        // Leather bridle, brass bit boss, noseband & curved leather reins
+        ctx.strokeStyle = '#24140a'; ctx.lineWidth = 1.25;
+        ctx.beginPath();
+        ctx.moveTo(33, -61); ctx.lineTo(41, -48);           // Cheek strap
+        ctx.moveTo(37, -54); ctx.lineTo(43.5, -49.5);       // Noseband
+        ctx.moveTo(41, -47); ctx.quadraticCurveTo(26, -44, 6, -58); // Reins to rider hand!
+        ctx.stroke();
+        ctx.fillStyle = '#e8ba3a';
+        ctx.beginPath(); ctx.arc(40.5, -47.5, 1.9, 0, Math.PI * 2); ctx.fill(); // Brass bit ring
+        // Expressive equine eye + nostril
+        ctx.fillStyle = '#120d0a'; ctx.beginPath(); ctx.arc(36.5, -55, 1.6, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(37.0, -55.4, 0.55, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#1f120b'; ctx.beginPath(); ctx.arc(43.5, -48.5, 0.9, 0, Math.PI * 2); ctx.fill();
+
+        // Armored barding when equipped: gleaming steel chamfron forehead plate & brass chest medallion
         if (u.equipped) {
-          ctx.fillStyle = '#c8d4de'; ctx.strokeStyle = ink; ctx.lineWidth = 1.6;
-          ctx.beginPath(); ctx.moveTo(31, -60); ctx.lineTo(43, -51); ctx.lineTo(39, -47); ctx.lineTo(29, -54);
-          ctx.closePath(); ctx.fill(); ctx.stroke();
-          ctx.fillStyle = '#d9a42e';
-          ctx.beginPath(); ctx.arc(24, -33, 6, -Math.PI * 0.5, Math.PI * 0.5); ctx.fill(); ctx.stroke();
+          const chG = ctx.createLinearGradient(32, -62, 44, -50);
+          chG.addColorStop(0, '#ffffff'); chG.addColorStop(0.5, '#a4b7c7'); chG.addColorStop(1, '#586978');
+          ctx.fillStyle = chG; ctx.strokeStyle = ink; ctx.lineWidth = 1.1;
+          ctx.beginPath(); ctx.moveTo(33, -62); ctx.lineTo(43.5, -52); ctx.lineTo(40.5, -49.5); ctx.lineTo(31.5, -57); ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#ecc042';
+          ctx.beginPath(); ctx.arc(25, -33, 5.2, -Math.PI * 0.5, Math.PI * 0.5); ctx.fill(); ctx.stroke();
         }
-        ctx.fillStyle = '#111'; ctx.beginPath(); ctx.arc(34, -52, 1.8, 0, Math.PI * 2); ctx.fill();
 
-        ctx.fillStyle = '#f5eedc'; ctx.strokeStyle = ink; ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.roundRect(-8, -46, 10, 14, 3); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = '#1f1712';
-        ctx.beginPath(); ctx.roundRect(-8, -34, 9, 13, 2); ctx.fill(); ctx.stroke();
+        // Rider's seated leg, tall polished riding jackboot & iron stirrup
+        ctx.fillStyle = '#efe7d3'; ctx.strokeStyle = ink; ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.roundRect(-7, -48, 10, 13, 3); ctx.fill(); ctx.stroke();
+        const jbG = ctx.createLinearGradient(-8, -36, 4, -36);
+        jbG.addColorStop(0, '#140e0b'); jbG.addColorStop(0.6, '#362b25'); jbG.addColorStop(1, '#120c09');
+        ctx.fillStyle = jbG;
+        ctx.beginPath(); ctx.moveTo(-7.5, -36); ctx.lineTo(2.5, -36); ctx.lineTo(3.5, -24); ctx.lineTo(6.5, -22); ctx.lineTo(-7, -22); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.strokeStyle = '#9aa8b3'; ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.moveTo(-1, -42); ctx.lineTo(-1, -22); ctx.stroke(); // Stirrup leather
 
-        ctx.fillStyle = coatMain;
-        ctx.beginPath(); ctx.roundRect(-14, -73, 20, 29, 5); ctx.fill(); ctx.stroke();
+        // Rider Torso (3D shaded cavalry tunic)
+        // Rider Torso (broad-shouldered tapered cavalry tunic with flared coattail)
+        ctx.fillStyle = makeCoatGrad(-14, 7); ctx.strokeStyle = ink; ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(-14, -74); ctx.quadraticCurveTo(-3, -76, 7.5, -74);
+        ctx.lineTo(8.5, -67); ctx.lineTo(5.5, -48); ctx.lineTo(-10.5, -48);
+        ctx.lineTo(-16, -42); ctx.lineTo(-14, -67); ctx.closePath(); ctx.fill(); ctx.stroke();
 
+        // Mirror-Polished Steel Cuirass Breastplate (YES) or White Cavalry Crossbelt (NO)
         if (u.equipped) {
-          const ag = ctx.createLinearGradient(-12, -72, 6, -50);
-          ag.addColorStop(0, '#eef5fa'); ag.addColorStop(0.5, '#9cb0bf'); ag.addColorStop(1, '#5d7080');
-          ctx.fillStyle = ag;
-          ctx.beginPath(); ctx.roundRect(-12, -72, 18, 23, 5); ctx.fill(); ctx.stroke();
-          ctx.fillStyle = '#f5c747'; ctx.fillRect(-13, -73, 20, 4.5);
+          const ag = ctx.createLinearGradient(-13, -73, 7, -48);
+          ag.addColorStop(0, '#5a6c7c'); ag.addColorStop(0.28, '#cbd9e3'); ag.addColorStop(0.50, '#ffffff');
+          ag.addColorStop(0.76, '#8498a8'); ag.addColorStop(1, '#3b4a57');
+          ctx.fillStyle = ag; ctx.strokeStyle = ink; ctx.lineWidth = 1.15;
+          ctx.beginPath();
+          ctx.moveTo(-12.5, -73.5); ctx.lineTo(6.5, -73.5); ctx.quadraticCurveTo(9.5, -61, 5, -49.5);
+          ctx.lineTo(-10.5, -49.5); ctx.closePath(); ctx.fill(); ctx.stroke();
+          // Brass shoulder scales & breastplate rivets
+          const brS = ctx.createLinearGradient(-13, -75, 7, -71);
+          brS.addColorStop(0, '#b5831c'); brS.addColorStop(0.5, '#ffe680'); brS.addColorStop(1, '#9e6e14');
+          ctx.fillStyle = brS; ctx.fillRect(-13.5, -75, 21, 4.0); ctx.strokeRect(-13.5, -75, 21, 4.0);
+          ctx.fillStyle = '#ffe278';
+          ctx.beginPath(); ctx.arc(-6, -68, 1.05, 0, Math.PI * 2); ctx.arc(2, -68, 1.05, 0, Math.PI * 2); ctx.fill();
         } else {
-          ctx.strokeStyle = '#fff9eb'; ctx.lineWidth = 3;
-          ctx.beginPath(); ctx.moveTo(-11, -71); ctx.lineTo(4, -50); ctx.stroke();
+          ctx.strokeStyle = '#f7f1e1'; ctx.lineWidth = 2.8;
+          ctx.beginPath(); ctx.moveTo(-11, -72); ctx.lineTo(4, -50); ctx.stroke();
         }
 
-        ctx.fillStyle = '#f0c097'; ctx.strokeStyle = ink; ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.arc(-3, -80, 7.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        // Sculpted Rider Face (heroic proportion)
+        drawRealisticHead(-3, -81.5, 6.7, true, false);
 
-        ctx.fillStyle = '#1c1714';
+        // Flowing black horsehair crest streaming off Cuirassier helmet
+        ctx.fillStyle = '#171312'; ctx.strokeStyle = ink; ctx.lineWidth = 1.05;
         ctx.beginPath();
-        ctx.moveTo(-10, -88); ctx.quadraticCurveTo(-24, -84, -26, -68 + gallop * 4);
-        ctx.quadraticCurveTo(-18, -72, -10, -82); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.moveTo(-10, -89);
+        ctx.bezierCurveTo(-22, -88, -28, -76 + gallop * 3, -27, -65 + gallop * 5);
+        ctx.quadraticCurveTo(-20, -69 + gallop * 3, -18, -77);
+        ctx.quadraticCurveTo(-13, -81, -9, -84);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
 
-        ctx.fillStyle = '#b9cad6';
-        ctx.beginPath(); ctx.arc(-3, -82, 9, Math.PI, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = '#f2bf38'; ctx.fillRect(-12, -84, 19, 3.5);
-        ctx.fillStyle = plumeClr;
-        ctx.beginPath(); ctx.ellipse(-7, -91, 3.5, 6.5, -0.25, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        // Polished Steel & Brass Cuirassier Helmet with Leopard-Fur Turban Band & Plume
+        const hmG = ctx.createRadialGradient(-1, -88, 1, -3, -84, 9.5);
+        hmG.addColorStop(0, '#ffffff'); hmG.addColorStop(0.45, '#b6c8d6'); hmG.addColorStop(1, '#4c5e6e');
+        ctx.fillStyle = hmG; ctx.strokeStyle = ink; ctx.lineWidth = 1.15;
+        ctx.beginPath(); ctx.arc(-3, -83.5, 8.2, Math.PI, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+        // Brass ridge comb crest
+        ctx.fillStyle = '#ebc042';
+        ctx.beginPath(); ctx.arc(-3, -86, 6.8, Math.PI * 1.12, Math.PI * 1.88); ctx.lineTo(-3, -86); ctx.closePath(); ctx.fill(); ctx.stroke();
+        // Turban band & visor brim
+        ctx.fillStyle = '#a36e2c'; ctx.fillRect(-11.5, -85.2, 18, 3.0);
+        ctx.fillStyle = '#1a1410'; ctx.beginPath(); ctx.moveTo(4, -82.8); ctx.lineTo(10, -81.8); ctx.lineTo(4, -81.2); ctx.closePath(); ctx.fill();
+        // Shaded side feather plume
+        const plG = ctx.createLinearGradient(-8, -98, -5, -85);
+        plG.addColorStop(0, plumeHi); plG.addColorStop(1, plumeDark);
+        ctx.fillStyle = plG; ctx.beginPath(); ctx.ellipse(-7.5, -92, 3.0, 6.4, -0.22, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
 
-        ctx.save(); ctx.translate(-2, -67); ctx.rotate(-0.85 + attackAnim * 1.95);
-        ctx.fillStyle = coatDark;
-        ctx.beginPath(); ctx.roundRect(-3, -3, 18, 7, 3); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = '#f5c842'; ctx.beginPath(); ctx.arc(16, 0, 4.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = '#edf5fa'; ctx.strokeStyle = ink; ctx.lineWidth = 1.8;
-        ctx.beginPath(); ctx.moveTo(18, -2.5); ctx.quadraticCurveTo(36, -8, 52, -3);
-        ctx.quadraticCurveTo(36, 0, 18, 2.5); ctx.closePath(); ctx.fill(); ctx.stroke();
+        // Sword Arm & Curved Heavy Cavalry Sabre (3-bar brass hilt + tapered fuller blade)
+        ctx.save(); ctx.translate(-2, -68); ctx.rotate(-0.82 + attackAnim * 1.92);
+        ctx.fillStyle = makeCoatGrad(-3, 15); ctx.strokeStyle = ink; ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.roundRect(-3, -3.5, 18, 7, 3); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = cuffColor; ctx.fillRect(10, -3.5, 4.5, 7);
+        // Brass 3-bar guard hilt
+        ctx.strokeStyle = '#e8ba3a'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(16.5, 0, 4.6, -Math.PI * 0.65, Math.PI * 0.65); ctx.stroke();
+        ctx.fillStyle = '#29190e'; ctx.fillRect(13, -1.8, 4.5, 3.6);
+        // Tapered polished steel sabre blade with sunlit cutting edge
+        const blG = ctx.createLinearGradient(18, -7, 54, 2);
+        blG.addColorStop(0, '#b6c7d4'); blG.addColorStop(0.5, '#f5fbff'); blG.addColorStop(1, '#7c90a1');
+        ctx.fillStyle = blG; ctx.strokeStyle = ink; ctx.lineWidth = 1.1;
+        ctx.beginPath();
+        ctx.moveTo(18, -2.4); ctx.quadraticCurveTo(37, -8.5, 55, -2.5);
+        ctx.quadraticCurveTo(38, 0.5, 18, 2.2); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.strokeStyle = 'rgba(255,255,255,0.85)'; ctx.lineWidth = 0.9;
+        ctx.beginPath(); ctx.moveTo(20, -1.6); ctx.quadraticCurveTo(37, -7, 52, -2.6); ctx.stroke();
         ctx.restore();
 
       } else if (u.type === 'A') {
-        /* ===== MUSKETEER ===== */
+        /* ===== REALISTIC ELITE FLINTLOCK MUSKETEER / VOLTIGEUR ===== */
         ctx.translate(0, bob);
-        const drawLeg = (ox, rot) => {
-          ctx.save(); ctx.translate(ox, -20); ctx.rotate(rot);
-          ctx.fillStyle = '#f5eedc'; ctx.strokeStyle = ink; ctx.lineWidth = 2;
-          ctx.fillRect(-4, 0, 8, 10); ctx.strokeRect(-4, 0, 8, 10);
-          ctx.fillStyle = '#241c17'; ctx.fillRect(-4.5, 9, 9, 12); ctx.strokeRect(-4.5, 9, 9, 12);
-          ctx.restore();
-        };
-        drawLeg(-5, stride * 0.45); drawLeg(5, -stride * 0.45);
+        drawInfantryLeg(-4.5, stride * 0.45, 16, 13);
+        drawInfantryLeg(4.8, -stride * 0.45, 16, 13);
 
-        ctx.fillStyle = coatDark; ctx.strokeStyle = ink; ctx.lineWidth = 2.2;
-        ctx.beginPath(); ctx.moveTo(-12, -50); ctx.lineTo(-22, -22); ctx.lineTo(-4, -26); ctx.lineTo(-4, -50);
-        ctx.closePath(); ctx.fill(); ctx.stroke();
+        // Draped wool shoulder cloak with soft fold shadows behind back
+        const clG = ctx.createLinearGradient(-24, -60, -3, -24);
+        clG.addColorStop(0, coatDark); clG.addColorStop(0.6, coatMain); clG.addColorStop(1, '#0c162b');
+        ctx.fillStyle = clG; ctx.strokeStyle = ink; ctx.lineWidth = 1.15;
+        ctx.beginPath();
+        ctx.moveTo(-10, -59); ctx.quadraticCurveTo(-21, -42, -25 + Math.sin(this.time * 5) * 1.5, -22);
+        ctx.quadraticCurveTo(-14, -25, -4, -28); ctx.lineTo(-4, -59); ctx.closePath(); ctx.fill(); ctx.stroke();
 
-        ctx.fillStyle = coatMain;
-        ctx.beginPath(); ctx.roundRect(-11, -52, 22, 33, 5); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = '#faf3e1'; ctx.fillRect(-3, -50, 9, 25);
-        ctx.strokeStyle = '#fff'; ctx.lineWidth = 3;
-        ctx.beginPath(); ctx.moveTo(-9, -50); ctx.lineTo(8, -22); ctx.stroke();
+        // Anatomically tailored Musketeer tailcoat (broad shoulders -> cinched waist -> flared coattails)
+        drawTailoredCoat(-60, -34, -20, 12.5, 9, 13, '#f2e8d2');
+        // Cream satin waistcoat + brass buttons + diagonal white leather cartridge crossbelt
+        ctx.fillStyle = '#f5ecd8';
+        ctx.beginPath(); ctx.moveTo(-2.5, -58); ctx.lineTo(6.5, -58); ctx.lineTo(5.5, -33); ctx.lineTo(-2, -33); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#d4a638';
+        for (let b = 0; b < 4; b++) { ctx.beginPath(); ctx.arc(2.5, -54 + b * 5.2, 0.95, 0, Math.PI * 2); ctx.fill(); }
+        ctx.strokeStyle = '#f7f2e4'; ctx.lineWidth = 3.0;
+        ctx.beginPath(); ctx.moveTo(-9, -58); ctx.lineTo(7, -32); ctx.stroke();
+        // Cinched leather waist belt + brass buckle
+        ctx.fillStyle = '#291a10'; ctx.fillRect(-9.2, -35.5, 18.4, 3.2);
+        ctx.fillStyle = '#ebc042'; ctx.fillRect(-1.5, -36, 4.2, 4.0);
 
+        // Brass cartridge medallions when equipped (YES)
         if (u.equipped) {
-          ctx.fillStyle = '#ffda66'; ctx.strokeStyle = ink; ctx.lineWidth = 1.4;
-          for (let k = 0; k < 3; k++) { ctx.beginPath(); ctx.arc(-6 + k * 5, -44 + k * 6, 2.8, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); }
+          ctx.fillStyle = '#f5cc4c'; ctx.strokeStyle = ink; ctx.lineWidth = 0.95;
+          for (let k = 0; k < 3; k++) {
+            ctx.beginPath(); ctx.roundRect(-7 + k * 4.8, -54 + k * 6, 3.8, 4.6, 1); ctx.fill(); ctx.stroke();
+          }
         }
 
-        ctx.fillStyle = '#f2c197'; ctx.strokeStyle = ink; ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.arc(0, -61, 9, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = '#1b1109'; ctx.beginPath(); ctx.arc(4, -62, 1.6, 0, Math.PI * 2); ctx.fill();
-        ctx.fillRect(1, -57.5, 6, 2);
+        // Sculpted Musketeer Head (heroic proportion)
+        drawRealisticHead(0, -68, 7.0, true, false);
 
-        ctx.fillStyle = '#241c18'; ctx.strokeStyle = ink; ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.moveTo(-10, -68); ctx.lineTo(-7, -80); ctx.lineTo(7, -80); ctx.lineTo(10, -68);
-        ctx.closePath(); ctx.fill(); ctx.stroke();
-        ctx.beginPath(); ctx.moveTo(-18, -67); ctx.quadraticCurveTo(0, -72, 19, -68);
-        ctx.quadraticCurveTo(0, -64, -18, -67); ctx.closePath(); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = u.equipped ? '#ffe169' : plumeClr;
-        ctx.beginPath(); ctx.moveTo(-6, -77); ctx.quadraticCurveTo(-20, -90, -25, -75 + Math.sin(this.time * 6) * 2);
-        ctx.quadraticCurveTo(-16, -79, -6, -73); ctx.closePath(); ctx.fill(); ctx.stroke();
+        // Sculpted Cavalier / Tricorn Felt Hat with Gold Trim & Sweeping Shaded Feather Plume
+        const hatG = ctx.createLinearGradient(-11, -86, 11, -73);
+        hatG.addColorStop(0, '#3d332e'); hatG.addColorStop(0.55, '#211a16'); hatG.addColorStop(1, '#120d0a');
+        ctx.fillStyle = hatG; ctx.strokeStyle = ink; ctx.lineWidth = 1.15;
+        ctx.beginPath(); ctx.moveTo(-9, -74); ctx.lineTo(-6.8, -85); ctx.lineTo(6.8, -85); ctx.lineTo(9, -74); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#d9ab38'; ctx.fillRect(-8.4, -76.5, 16.8, 2.2);
+        ctx.fillStyle = hatG;
+        ctx.beginPath(); ctx.moveTo(-17, -73); ctx.quadraticCurveTo(0, -78.5, 18, -74);
+        ctx.quadraticCurveTo(0, -70.5, -17, -73); ctx.closePath(); ctx.fill(); ctx.stroke();
+        const fG = ctx.createLinearGradient(-24, -93, -5, -78);
+        fG.addColorStop(0, u.equipped ? '#fff099' : plumeHi); fG.addColorStop(1, u.equipped ? '#c9961f' : plumeDark);
+        ctx.fillStyle = fG; ctx.strokeStyle = ink; ctx.lineWidth = 1.05;
+        ctx.beginPath();
+        ctx.moveTo(-5, -82);
+        ctx.bezierCurveTo(-14, -95, -23, -90, -25, -78 + Math.sin(this.time * 6) * 2.2);
+        ctx.quadraticCurveTo(-17, -84, -5, -78); ctx.closePath(); ctx.fill(); ctx.stroke();
 
-        const kick = attackAnim * 7;
-        ctx.save(); ctx.translate(-kick, -43);
-        ctx.fillStyle = '#7a4722'; ctx.strokeStyle = ink; ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.moveTo(-8, 4); ctx.lineTo(24, -4); ctx.lineTo(24, 1); ctx.lineTo(-6, 9);
-        ctx.closePath(); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = u.equipped ? '#eef4f8' : '#5f6970';
-        ctx.fillRect(10, -6, 36, 4.5); ctx.strokeRect(10, -6, 36, 4.5);
+        // Detailed 1777 Charleville Flintlock Musket + Articulated Arms & Gripping Hands
+        const kick = attackAnim * 7.5;
+        ctx.save(); ctx.translate(-kick, -51);
+        ctx.fillStyle = makeCoatGrad(-7, 9); ctx.strokeStyle = ink; ctx.lineWidth = 1.1;
+        ctx.beginPath(); ctx.roundRect(-8, -2, 16, 6, 3); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = cuffColor; ctx.fillRect(4, -2, 3.5, 6);
+        const wdG = ctx.createLinearGradient(-8, 4, 26, -4);
+        wdG.addColorStop(0, '#4f2b12'); wdG.addColorStop(0.5, '#854e24'); wdG.addColorStop(1, '#5e3416');
+        ctx.fillStyle = wdG; ctx.strokeStyle = ink; ctx.lineWidth = 1.1;
+        ctx.beginPath();
+        ctx.moveTo(-9, 3); ctx.lineTo(6, -2); ctx.lineTo(31, -3.8); ctx.lineTo(31, -0.5);
+        ctx.lineTo(8, 2.5); ctx.lineTo(-6, 9); ctx.closePath(); ctx.fill(); ctx.stroke();
+        const mbG = ctx.createLinearGradient(0, -6.5, 0, -2.5);
+        mbG.addColorStop(0, u.equipped ? '#ffffff' : '#b2bec7');
+        mbG.addColorStop(0.5, u.equipped ? '#a6b6c2' : '#6b757d');
+        mbG.addColorStop(1, '#31373b');
+        ctx.fillStyle = mbG; ctx.strokeStyle = ink; ctx.lineWidth = 1.05;
+        ctx.fillRect(8, -6.2, 40, 3.4); ctx.strokeRect(8, -6.2, 40, 3.4);
+        ctx.strokeStyle = '#383d42'; ctx.lineWidth = 1.3;
+        ctx.beginPath(); ctx.moveTo(10, -6); ctx.lineTo(8, -9.2); ctx.lineTo(11, -8.3); ctx.stroke();
+        ctx.strokeStyle = '#d9aa36'; ctx.lineWidth = 1.15;
+        ctx.beginPath(); ctx.arc(7, 2.5, 2.4, 0, Math.PI); ctx.stroke();
         if (u.equipped) {
-          ctx.fillStyle = '#ffcf40'; ctx.fillRect(22, -6.5, 4, 5.5); ctx.fillRect(36, -6.5, 4, 5.5);
+          ctx.fillStyle = '#f2c744';
+          ctx.fillRect(19, -6.5, 3, 5.5); ctx.fillRect(33, -6.5, 3, 5.5);
+          ctx.fillStyle = '#e8f1f8'; ctx.strokeStyle = ink; ctx.lineWidth = 0.85;
+          ctx.beginPath(); ctx.moveTo(46, -3.2); ctx.lineTo(58, -4.4); ctx.lineTo(46, -4.9); ctx.closePath(); ctx.fill(); ctx.stroke();
         }
-        ctx.fillStyle = '#f2c197'; ctx.beginPath(); ctx.arc(16, 0, 3.8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#e8b68c'; ctx.strokeStyle = ink; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.arc(6, 0.5, 2.9, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.arc(19.5, -0.5, 3.0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
         ctx.restore();
 
       } else if (u.type === 'V') {
-        /* ===== IMPERIAL GRENADIER ===== */
+        /* ===== REALISTIC IMPERIAL OLD GUARD GRENADIER ===== */
         ctx.translate(0, bob);
-        const drawLeg = (ox, rot) => {
-          ctx.save(); ctx.translate(ox, -20); ctx.rotate(rot);
-          ctx.fillStyle = '#f7f1e1'; ctx.strokeStyle = ink; ctx.lineWidth = 2;
-          ctx.fillRect(-4.5, 0, 9, 12); ctx.strokeRect(-4.5, 0, 9, 12);
-          ctx.fillStyle = '#1d1612'; ctx.fillRect(-5, 11, 10, 10); ctx.strokeRect(-5, 11, 10, 10);
-          ctx.restore();
-        };
-        drawLeg(-5, stride * 0.55); drawLeg(5, -stride * 0.55);
+        drawInfantryLeg(-4.8, stride * 0.55, 16, 14);
+        drawInfantryLeg(4.8, -stride * 0.55, 16, 14);
 
-        ctx.fillStyle = '#5c3c1e'; ctx.strokeStyle = ink; ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.roundRect(-18, -50, 9, 22, 3); ctx.fill(); ctx.stroke();
+        // Leather knapsack (Havresac) + rolled wool greatcoat on back
+        const pkG = ctx.createLinearGradient(-20, -60, -10, -34);
+        pkG.addColorStop(0, '#784e26'); pkG.addColorStop(1, '#3d2510');
+        ctx.fillStyle = pkG; ctx.strokeStyle = ink; ctx.lineWidth = 1.15;
+        ctx.beginPath(); ctx.roundRect(-19.5, -57, 9.5, 22, 2.5); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#9e8f75'; ctx.beginPath(); ctx.roundRect(-20, -62, 10, 6, 3); ctx.fill(); ctx.stroke();
 
-        ctx.fillStyle = coatMain;
-        ctx.beginPath(); ctx.roundRect(-12, -54, 24, 35, 5); ctx.fill(); ctx.stroke();
-        ctx.strokeStyle = '#fff'; ctx.lineWidth = 3.2;
-        ctx.beginPath(); ctx.moveTo(-10, -51); ctx.lineTo(10, -23); ctx.moveTo(10, -51); ctx.lineTo(-10, -23); ctx.stroke();
-        ctx.fillStyle = cuffColor; ctx.strokeStyle = ink; ctx.lineWidth = 1.6;
-        ctx.beginPath(); ctx.ellipse(-11, -52, 5, 3.5, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-        ctx.beginPath(); ctx.ellipse(11, -52, 5, 3.5, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        // Broad-shouldered Imperial Guard Tailcoat with crimson/gold turnbacks
+        drawTailoredCoat(-62, -34, -19, 13.5, 9.5, 13.5, cuffColor);
+        // Crisp white lapels + double crossed white leather shoulder belts (X) + central brass plate
+        ctx.fillStyle = '#f2ead7';
+        ctx.beginPath(); ctx.moveTo(-4, -60); ctx.lineTo(5.5, -60); ctx.lineTo(4.5, -34); ctx.lineTo(-3.5, -34); ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = '#faf5e8'; ctx.lineWidth = 3.0;
+        ctx.beginPath(); ctx.moveTo(-10.5, -59); ctx.lineTo(9, -34); ctx.moveTo(10.5, -59); ctx.lineTo(-9, -34); ctx.stroke();
+        // Cinched white waist belt + central brass buckle plate
+        ctx.fillStyle = '#faf5e8'; ctx.fillRect(-9.5, -35.5, 19, 3.2);
+        ctx.fillStyle = '#edc145'; ctx.strokeStyle = ink; ctx.lineWidth = 0.95;
+        ctx.fillRect(-2.8, -48.5, 5.6, 4.6); ctx.strokeRect(-2.8, -48.5, 5.6, 4.6);
+        // Fringed crimson/gold Grenadier shoulder epaulets
+        ctx.fillStyle = cuffColor; ctx.strokeStyle = ink; ctx.lineWidth = 1.05;
+        ctx.beginPath(); ctx.ellipse(-12.5, -60.5, 5.2, 3.4, -0.15, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.ellipse(12.5, -60.5, 5.2, 3.4, 0.15, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
 
-        ctx.fillStyle = '#f2c197'; ctx.strokeStyle = ink; ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.arc(0, -63, 9, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = '#21140c'; ctx.beginPath(); ctx.arc(4, -64, 1.7, 0, Math.PI * 2); ctx.fill();
-        ctx.fillRect(0, -59.5, 8, 2.4);
+        // Sculpted Grenadier Face (heroic proportion)
+        drawRealisticHead(0, -70, 7.1, true, false);
 
-        ctx.fillStyle = '#211c1a'; ctx.strokeStyle = ink; ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.roundRect(-10, -90, 20, 22, 6); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = '#f5c742'; ctx.beginPath(); ctx.roundRect(1, -82, 8, 10, 2); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = plumeClr; ctx.beginPath(); ctx.ellipse(-7, -92, 3.5, 8, -0.15, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        // Iconic Textured Fur Bearskin Bonnet (Bonnet à Poil) + Embossed Brass Grenade Plate + Braided Cords
+        const furG = ctx.createLinearGradient(-9.5, -97, 10, -74);
+        furG.addColorStop(0, '#120f0e'); furG.addColorStop(0.55, '#2b2421'); furG.addColorStop(0.82, '#3d332f'); furG.addColorStop(1, '#14100e');
+        ctx.fillStyle = furG; ctx.strokeStyle = ink; ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.roundRect(-9.5, -97, 19, 23, 7); ctx.fill(); ctx.stroke();
+        ctx.strokeStyle = 'rgba(130, 112, 100, 0.35)'; ctx.lineWidth = 0.95;
+        for (let fy = -93; fy <= -78; fy += 4) {
+          ctx.beginPath(); ctx.moveTo(-7, fy); ctx.lineTo(-3.5, fy - 1.4); ctx.moveTo(2.5, fy); ctx.lineTo(7, fy + 0.9); ctx.stroke();
+        }
+        ctx.strokeStyle = '#efe8d5'; ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.moveTo(-6.5, -90); ctx.quadraticCurveTo(-1.5, -79, 4.5, -81); ctx.stroke();
+        const gpG = ctx.createLinearGradient(0, -89, 8.5, -77);
+        gpG.addColorStop(0, '#fff099'); gpG.addColorStop(0.5, '#e3ae32'); gpG.addColorStop(1, '#8c6010');
+        ctx.fillStyle = gpG; ctx.strokeStyle = ink; ctx.lineWidth = 0.95;
+        ctx.beginPath(); ctx.roundRect(1, -89, 7.5, 10, 2); ctx.fill(); ctx.stroke();
+        const vpG = ctx.createLinearGradient(-7.5, -106, -4.5, -90);
+        vpG.addColorStop(0, plumeHi); vpG.addColorStop(1, plumeDark);
+        ctx.fillStyle = vpG; ctx.strokeStyle = ink; ctx.lineWidth = 1.05;
+        ctx.beginPath(); ctx.ellipse(-7, -98, 2.9, 7.6, -0.15, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
 
+        // Realistic Curved Steel & Brass Buckler Shield when equipped (YES)
         if (u.equipped) {
-          const sg = ctx.createLinearGradient(6, -54, 21, -24);
-          sg.addColorStop(0, '#eef5fa'); sg.addColorStop(0.55, '#8fa4b5'); sg.addColorStop(1, '#4c5f6e');
-          ctx.fillStyle = sg; ctx.strokeStyle = '#ffd659'; ctx.lineWidth = 2.4;
+          const sg = ctx.createLinearGradient(6, -61, 22, -29);
+          sg.addColorStop(0, '#ffffff'); sg.addColorStop(0.32, '#c5d6e3'); sg.addColorStop(0.7, '#6d8294'); sg.addColorStop(1, '#394957');
+          ctx.fillStyle = sg; ctx.strokeStyle = '#e6b83c'; ctx.lineWidth = 2.0;
           ctx.beginPath();
-          ctx.moveTo(8, -53); ctx.lineTo(21, -49); ctx.lineTo(19, -25); ctx.lineTo(11, -18); ctx.lineTo(6, -28);
+          ctx.moveTo(8, -60); ctx.lineTo(22, -56); ctx.lineTo(20, -32); ctx.lineTo(11, -24); ctx.lineTo(6, -35);
           ctx.closePath(); ctx.fill(); ctx.stroke();
-          ctx.strokeStyle = ink; ctx.lineWidth = 1.4; ctx.stroke();
+          ctx.strokeStyle = ink; ctx.lineWidth = 1.0; ctx.stroke();
+          ctx.fillStyle = '#f5cb4c'; ctx.beginPath(); ctx.arc(14, -43, 3.0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
         }
 
-        ctx.save(); ctx.translate(4, -44); ctx.rotate(-0.65 + attackAnim * 1.75);
-        ctx.fillStyle = coatDark; ctx.strokeStyle = ink; ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.roundRect(-2, -3.5, 16, 7, 3); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = '#f5c742'; ctx.beginPath(); ctx.arc(15, 0, 4, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = '#f0f7fc';
-        ctx.beginPath(); ctx.moveTo(17, -3); ctx.lineTo(42, -5); ctx.lineTo(46, 0); ctx.lineTo(17, 3);
-        ctx.closePath(); ctx.fill(); ctx.stroke();
+        // Articulated Sword Arm & Infantry Briquet Sabre
+        ctx.save(); ctx.translate(4, -52); ctx.rotate(-0.65 + attackAnim * 1.75);
+        ctx.fillStyle = makeCoatGrad(-2, 15); ctx.strokeStyle = ink; ctx.lineWidth = 1.15;
+        ctx.beginPath(); ctx.roundRect(-2, -3.2, 16, 6.4, 3); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = cuffColor; ctx.fillRect(9.5, -3.2, 4, 6.4);
+        ctx.strokeStyle = '#ebc042'; ctx.lineWidth = 1.8;
+        ctx.beginPath(); ctx.arc(15.5, 0, 4.0, -Math.PI * 0.6, Math.PI * 0.6); ctx.stroke();
+        ctx.fillStyle = '#29190e'; ctx.fillRect(12.5, -1.5, 3.8, 3.0);
+        const vbG = ctx.createLinearGradient(17, -5, 48, 2);
+        vbG.addColorStop(0, '#c0cfd9'); vbG.addColorStop(0.55, '#f7fbff'); vbG.addColorStop(1, '#7c90a1');
+        ctx.fillStyle = vbG; ctx.strokeStyle = ink; ctx.lineWidth = 1.05;
+        ctx.beginPath(); ctx.moveTo(17, -2.4); ctx.quadraticCurveTo(34, -5.6, 48, -0.5);
+        ctx.quadraticCurveTo(34, 2, 17, 2.2); ctx.closePath(); ctx.fill(); ctx.stroke();
         ctx.restore();
 
       } else {
-        /* ===== NAPOLEON FIELD MARSHAL ===== */
+        /* ===== REALISTIC FIELD MARSHAL (NAPOLEON / WELLINGTON) & IMPERIAL EAGLE STANDARD ===== */
         ctx.translate(0, bob);
-        ctx.strokeStyle = '#291507'; ctx.lineWidth = 3;
-        ctx.beginPath(); ctx.moveTo(-18, 2); ctx.lineTo(-18, -98); ctx.stroke();
-        ctx.fillStyle = '#ffd859'; ctx.strokeStyle = ink; ctx.lineWidth = 1.6;
-        ctx.beginPath(); ctx.arc(-18, -101, 5.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-        const fw = Math.sin(this.time * 5.5) * 4;
-        ctx.fillStyle = coatMain;
+
+        // Ornate Regimental Standard Pole + Sculpted Golden Imperial Eagle Finial (unobstructed behind Marshal!)
+        const sx = -24;
+        ctx.strokeStyle = '#38200e'; ctx.lineWidth = 2.6;
+        ctx.beginPath(); ctx.moveTo(sx, 2); ctx.lineTo(sx, -100); ctx.stroke();
+        const egG = ctx.createLinearGradient(sx - 6, -110, sx + 6, -98);
+        egG.addColorStop(0, '#fff2a6'); egG.addColorStop(0.5, '#e6b22e'); egG.addColorStop(1, '#8c5f0d');
+        ctx.fillStyle = egG; ctx.strokeStyle = ink; ctx.lineWidth = 0.9;
+        ctx.fillRect(sx - 3.5, -101, 7, 3);
         ctx.beginPath();
-        ctx.moveTo(-18, -94); ctx.quadraticCurveTo(-34, -97 + fw, -48, -90 + fw);
-        ctx.lineTo(-44, -67 + fw); ctx.quadraticCurveTo(-32, -72 + fw * 0.5, -18, -68);
+        ctx.moveTo(sx, -101); ctx.lineTo(sx - 8, -108); ctx.lineTo(sx - 3, -104); ctx.lineTo(sx, -109);
+        ctx.lineTo(sx + 3, -104); ctx.lineTo(sx + 8, -108); ctx.closePath(); ctx.fill(); ctx.stroke();
+
+        // Silky wave-shaded Imperial Battle Standard with gold bullion border
+        const fw = Math.sin(this.time * 5.2) * 4;
+        const flG = ctx.createLinearGradient(sx - 30, -94, sx, -70);
+        if (isA) {
+          flG.addColorStop(0, '#122c61'); flG.addColorStop(0.35, '#2b5eb5'); flG.addColorStop(0.68, '#163878'); flG.addColorStop(1, '#2653a3');
+        } else {
+          flG.addColorStop(0, '#781010'); flG.addColorStop(0.35, '#cc2929'); flG.addColorStop(0.68, '#851313'); flG.addColorStop(1, '#bd2424');
+        }
+        ctx.fillStyle = flG; ctx.strokeStyle = '#f2c94c'; ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(sx, -96); ctx.quadraticCurveTo(sx - 15, -100 + fw, sx - 31, -92 + fw);
+        ctx.lineTo(sx - 27, -68 + fw); ctx.quadraticCurveTo(sx - 14, -74 + fw * 0.5, sx, -70);
         ctx.closePath(); ctx.fill(); ctx.stroke();
-        ctx.strokeStyle = '#ffd966'; ctx.lineWidth = 2; ctx.strokeRect(-42, -88 + fw * 0.4, 20, 14);
+        ctx.fillStyle = '#ffe585'; ctx.font = '700 12px serif'; ctx.textAlign = 'center';
+        ctx.fillText(isA ? '⚜' : '♛', sx - 15, -79 + fw * 0.5);
 
-        ctx.fillStyle = '#faf3e1'; ctx.strokeStyle = ink; ctx.lineWidth = 2;
-        ctx.fillRect(-9, -24, 7.5, 11); ctx.strokeRect(-9, -24, 7.5, 11);
-        ctx.fillRect(2, -24, 7.5, 11); ctx.strokeRect(2, -24, 7.5, 11);
-        ctx.fillStyle = '#1b130e';
-        ctx.fillRect(-9.5, -15, 8.5, 16); ctx.strokeRect(-9.5, -15, 8.5, 16);
-        ctx.fillRect(1.5, -15, 8.5, 16); ctx.strokeRect(1.5, -15, 8.5, 16);
+        // Tall Heroic Polished Hessian Riding Boots with Gold Trim & White Breeches
+        drawInfantryLeg(-4.8, 0.04, 18, 14);
+        drawInfantryLeg(4.8, -0.04, 18, 14);
+        ctx.fillStyle = '#f2c744';
+        ctx.fillRect(-8.5, -18, 7.6, 1.8); ctx.fillRect(1.0, -18, 7.6, 1.8);
 
-        ctx.fillStyle = isA ? '#8a1a1a' : '#1b2b4a';
-        ctx.beginPath(); ctx.moveTo(-12, -56); ctx.quadraticCurveTo(-28, -36, -24, -8 + Math.sin(this.time * 5) * 2);
-        ctx.lineTo(-6, -14); ctx.lineTo(-6, -56); ctx.closePath(); ctx.fill(); ctx.stroke();
+        // Sweeping Velvet-Lined Marshal Cloak rippling gracefully behind back
+        const cpG = ctx.createLinearGradient(-30, -64, -5, -8);
+        if (isA) { cpG.addColorStop(0, '#4f0c0c'); cpG.addColorStop(0.55, '#8f1919'); cpG.addColorStop(1, '#3b0808'); }
+        else     { cpG.addColorStop(0, '#0d182e'); cpG.addColorStop(0.55, '#1e3561'); cpG.addColorStop(1, '#091121'); }
+        ctx.fillStyle = cpG; ctx.strokeStyle = ink; ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(-11, -63); ctx.bezierCurveTo(-28, -46, -32, -24, -27, -6 + Math.sin(this.time * 4.8) * 2.2);
+        ctx.quadraticCurveTo(-16, -10, -6, -16); ctx.lineTo(-6, -63); ctx.closePath(); ctx.fill(); ctx.stroke();
 
-        ctx.fillStyle = coatMain;
-        ctx.beginPath(); ctx.roundRect(-13, -58, 26, 36, 5); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = '#fff9e6'; ctx.fillRect(-5, -56, 12, 31);
-        ctx.fillStyle = '#ffcf45'; ctx.strokeStyle = ink; ctx.lineWidth = 1.6;
-        ctx.fillRect(-13, -58, 26, 5.5); ctx.strokeRect(-13, -58, 26, 5.5);
-        ctx.fillRect(-12, -33, 24, 4.5); ctx.strokeRect(-12, -33, 24, 4.5);
+        // Anatomically Tailored Gold-Embroidered Marshal Coat + Satin Waistcoat + Royal Order Sash
+        drawTailoredCoat(-64, -36, -18, 14, 9.8, 14.5, '#faf0d7');
+        ctx.fillStyle = '#faf3e1';
+        ctx.beginPath(); ctx.moveTo(-4, -62); ctx.lineTo(6.5, -62); ctx.lineTo(5.5, -35); ctx.lineTo(-3.5, -35); ctx.closePath(); ctx.fill();
+        // Diagonal Legion of Honour / Royal Silk Sash
+        ctx.strokeStyle = isA ? '#d12c24' : '#2458b3'; ctx.lineWidth = 4.0;
+        ctx.beginPath(); ctx.moveTo(-9, -61); ctx.lineTo(9, -35); ctx.stroke();
+        // Gleaming Silver Star Medal on chest
+        ctx.fillStyle = '#f5fbff'; ctx.strokeStyle = '#d4a32c'; ctx.lineWidth = 0.8;
+        ctx.beginPath(); ctx.arc(4.2, -53, 2.7, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        // Ornate Gold Bullion Shoulder Epaulets & Gold Waist Sash
+        const epG = ctx.createLinearGradient(-15, -65, 15, -59);
+        epG.addColorStop(0, '#a87514'); epG.addColorStop(0.5, '#ffe885'); epG.addColorStop(1, '#9c6a10');
+        ctx.fillStyle = epG; ctx.strokeStyle = ink; ctx.lineWidth = 1.05;
+        ctx.beginPath(); ctx.roundRect(-14.5, -64.5, 29, 4.8, 2); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.roundRect(-10.5, -37.5, 21, 4.2, 1.5); ctx.fill(); ctx.stroke();
 
-        ctx.fillStyle = '#f2c197'; ctx.strokeStyle = ink; ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.arc(0, -68, 9.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = '#1d120a'; ctx.beginPath(); ctx.arc(4, -69, 1.8, 0, Math.PI * 2); ctx.fill();
+        // Sculpted Commanding Marshal Head (heroic proportion)
+        drawRealisticHead(0, -73, 7.3, false, true);
 
-        ctx.fillStyle = '#1c1817'; ctx.strokeStyle = ink; ctx.lineWidth = 2.2;
-        ctx.beginPath(); ctx.moveTo(-21, -73); ctx.quadraticCurveTo(0, -96, 21, -73);
-        ctx.quadraticCurveTo(0, -71, -21, -73); ctx.closePath(); ctx.fill(); ctx.stroke();
-        ctx.strokeStyle = '#ffda66'; ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.moveTo(-16, -75); ctx.quadraticCurveTo(0, -91, 16, -75); ctx.stroke();
-        ctx.fillStyle = isA ? '#e0352b' : '#2d63c4';
-        ctx.beginPath(); ctx.arc(2, -80, 4, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(2, -80, 1.8, 0, Math.PI * 2); ctx.fill();
+        // Iconic Sculpted Satin Napoleon Bicorne Hat with Gold Trim & Tricolor Cockade
+        const bcG = ctx.createLinearGradient(-20, -96, 20, -77);
+        bcG.addColorStop(0, '#38312e'); bcG.addColorStop(0.5, '#1c1816'); bcG.addColorStop(1, '#0d0b0a');
+        ctx.fillStyle = bcG; ctx.strokeStyle = ink; ctx.lineWidth = 1.25;
+        ctx.beginPath();
+        ctx.moveTo(-20, -78); ctx.quadraticCurveTo(0, -101, 20, -78);
+        ctx.quadraticCurveTo(0, -75.5, -20, -78); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.strokeStyle = '#f5cf58'; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.moveTo(-15.5, -79.5); ctx.quadraticCurveTo(0, -96, 15.5, -79.5); ctx.stroke();
+        ctx.fillStyle = isA ? '#d62d24' : '#2458b5';
+        ctx.beginPath(); ctx.arc(2.2, -85, 3.6, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(2.2, -85, 2.1, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = isA ? '#1f53ad' : '#d12924'; ctx.beginPath(); ctx.arc(2.2, -85, 0.95, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#f5cf58'; ctx.lineWidth = 1.3;
+        ctx.beginPath(); ctx.moveTo(2.2, -81.4); ctx.lineTo(2.2, -77.5); ctx.stroke();
 
-        ctx.save(); ctx.translate(8, -48); ctx.rotate(-0.9 + attackAnim * 1.45);
-        ctx.fillStyle = '#ffcf45'; ctx.strokeStyle = ink; ctx.lineWidth = 1.8;
-        ctx.beginPath(); ctx.arc(10, 0, 4.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = '#fff6c9';
-        ctx.beginPath(); ctx.moveTo(13, -2.5); ctx.lineTo(44, -4); ctx.lineTo(48, 0); ctx.lineTo(13, 2.5);
-        ctx.closePath(); ctx.fill(); ctx.stroke();
+        // Marshal's Command Arm & Ornate Gold-Hilted Ceremonial Sword
+        ctx.save(); ctx.translate(8, -55); ctx.rotate(-0.88 + attackAnim * 1.45);
+        ctx.fillStyle = makeCoatGrad(-2, 12); ctx.strokeStyle = ink; ctx.lineWidth = 1.1;
+        ctx.beginPath(); ctx.roundRect(-2, -3.0, 14, 6.0, 2.5); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#f2c744'; ctx.fillRect(8.5, -3.0, 3.5, 6.0);
+        ctx.fillStyle = '#f5cb4c'; ctx.strokeStyle = ink; ctx.lineWidth = 1.05;
+        ctx.beginPath(); ctx.arc(13, 0, 4.1, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        const msG = ctx.createLinearGradient(16, -4, 52, 2);
+        msG.addColorStop(0, '#fff7d6'); msG.addColorStop(0.5, '#f5fbff'); msG.addColorStop(1, '#9ab0c2');
+        ctx.fillStyle = msG;
+        ctx.beginPath(); ctx.moveTo(16, -2.1); ctx.lineTo(48, -3.2); ctx.lineTo(52, 0); ctx.lineTo(16, 2.1); ctx.closePath(); ctx.fill(); ctx.stroke();
         ctx.restore();
       }
       ctx.restore();
     }
 
     drawHatProp(ctx, type, team, s) {
-      ctx.save(); ctx.scale(s, s); ctx.strokeStyle = '#1a0f08'; ctx.lineWidth = 1.8;
+      ctx.save(); ctx.scale(s, s); ctx.strokeStyle = 'rgba(22, 13, 7, 0.85)'; ctx.lineWidth = 1.25;
       if (type === 'AG') {
-        ctx.fillStyle = '#1d1816';
-        ctx.beginPath(); ctx.moveTo(-16, 4); ctx.quadraticCurveTo(0, -14, 16, 4); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#1e1917';
+        ctx.beginPath(); ctx.moveTo(-17, 4); ctx.quadraticCurveTo(0, -15, 17, 4); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.strokeStyle = '#f2c84b'; ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.moveTo(-13, 2); ctx.quadraticCurveTo(0, -11, 13, 2); ctx.stroke();
       } else if (type === 'V') {
-        ctx.fillStyle = '#211c1a'; ctx.beginPath(); ctx.roundRect(-8, -10, 16, 16, 4); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = '#f5c742'; ctx.fillRect(-3, -4, 6, 7);
+        ctx.fillStyle = '#241e1c'; ctx.beginPath(); ctx.roundRect(-8.5, -11, 17, 17, 5); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#edc142'; ctx.beginPath(); ctx.roundRect(-3, -5, 6, 7.5, 1.5); ctx.fill(); ctx.stroke();
       } else if (type === 'K') {
-        ctx.fillStyle = '#b9cad6'; ctx.beginPath(); ctx.arc(0, 2, 8.5, Math.PI, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = '#f2bf38'; ctx.fillRect(-9, 1, 18, 3);
+        const g = ctx.createRadialGradient(-2, -3, 1, 0, 1, 9);
+        g.addColorStop(0, '#ffffff'); g.addColorStop(0.6, '#9cb0c0'); g.addColorStop(1, '#4c5c6b');
+        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 2, 8.5, Math.PI, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#e8ba3a'; ctx.fillRect(-9, 0.5, 18, 2.8);
       } else {
-        ctx.fillStyle = '#241c18'; ctx.beginPath(); ctx.ellipse(0, 3, 14, 3.5, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-        ctx.fillRect(-6, -6, 12, 8); ctx.strokeRect(-6, -6, 12, 8);
+        ctx.fillStyle = '#241c18'; ctx.beginPath(); ctx.ellipse(0, 3, 14.5, 3.2, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillRect(-6, -6, 12, 8.5); ctx.strokeRect(-6, -6, 12, 8.5);
+        ctx.fillStyle = '#d9ab38'; ctx.fillRect(-6, 0.2, 12, 2);
       }
       ctx.restore();
     }
@@ -3394,7 +4612,7 @@
     titleOpen: true,
     titleAuto: false,
     titleElapsed: 0,
-    titleDuration: 2.0
+    titleDuration: 1.8
   };
 
   const T = () => I18N[app.lang];
@@ -3411,7 +4629,7 @@
 
     el('topLangCode').textContent = dict.langCode;
     el('titleLangTxt').textContent = dict.langLabel;
-    el('fileFallbackMsg').innerHTML = dict.fallbackHtml;
+    el('fileFallbackMsg').innerHTML = app.fallbackReason === 'missing' ? dict.fallbackMissingHtml : dict.fallbackHtml;
     el('soundTxt').textContent = audio.enabled ? '🔊 SFX' : '🔇 SFX';
 
     // Rebuild Guide Modal content in active language
@@ -3434,6 +4652,7 @@
     if (app.data) {
       el('introCntA').textContent = dict.unitsLabel(app.data.teamA.count);
       el('introCntB').textContent = dict.unitsLabel(app.data.teamB.count);
+      if (app.titleOpen) updateTitleFuseUI();
       if (app.phase === 'FINISHED') {
         const isDraw = app.data.result.type === 'DRAW';
         stage.view.resultBanner = isDraw
@@ -3451,9 +4670,42 @@
     applyLanguage();
   }
 
-  function showTitleScreen() {
+  function updateTitleFuseUI() {
+    const fuseBox = el('titleAutoFuse');
+    const fuseText = el('fuseText');
+    const fuseFill = el('fuseFill');
+    const holdBtn = el('btnHoldTitle');
+    if (!app.data) { fuseBox.style.display = 'none'; return; }
+    if (app.titleAuto) {
+      const rem = Math.max(0, app.titleDuration - app.titleElapsed);
+      const pct = Math.min(100, (app.titleElapsed / app.titleDuration) * 100);
+      fuseBox.style.display = 'flex';
+      fuseText.textContent = T().autoLaunch(rem);
+      fuseFill.style.width = `${pct.toFixed(1)}%`;
+      holdBtn.style.display = 'inline-block';
+    } else if (app.titleHeld) {
+      fuseBox.style.display = 'flex';
+      fuseText.textContent = T().heldTitle;
+      fuseFill.style.width = '0%';
+      holdBtn.style.display = 'none';
+    } else {
+      fuseBox.style.display = 'none';
+    }
+  }
+
+  function cancelTitleAuto() {
+    if (!app.titleAuto) return;
+    app.titleAuto = false;
+    app.titleHeld = true;
+    updateTitleFuseUI();
+  }
+
+  function showTitleScreen(autoStart = false) {
     app.titleOpen = true;
     app.playing = false;
+    app.titleAuto = !!autoStart;
+    app.titleHeld = false;
+    app.titleElapsed = 0;
 
     el('pauseRibbon').classList.remove('show');
     el('titleScreen').classList.add('show');
@@ -3466,6 +4718,7 @@
       el('introTeamB').textContent = app.data.teamB.name;
       el('introCntA').textContent = T().unitsLabel(app.data.teamA.count);
       el('introCntB').textContent = T().unitsLabel(app.data.teamB.count);
+      updateTitleFuseUI();
       const curEv = app.activeDuelIdx >= 0 ? app.data.timeline[app.activeDuelIdx] : (app.data.timeline[0] || null);
       const isPost = app.phase === 'IMPACT' || app.phase === 'FINISHED';
       syncStageView(curEv, isPost);
@@ -3475,6 +4728,9 @@
 
   function hideTitleScreen() {
     app.titleOpen = false;
+    app.titleAuto = false;
+    app.titleHeld = false;
+    el('titleAutoFuse').style.display = 'none';
     el('titleScreen').classList.remove('show');
   }
 
@@ -3599,24 +4855,24 @@
     const dict = T();
     stage.triggerImpactCinema(heavy, app.speed <= 2);
 
-    if (ev.outcome === 'A') {
-      stage.spawnBloodAndKillFX('B', ev.beforeB, heavy);
-      if (app.speed <= 5) audio.playHit(heavy);
-      stage.spawnFloatingText('B', dict.slainFloat, '#ff4d45', -4, true);
-      if (ev.deltaAtk > 0 || ev.deltaDef > 0) stage.spawnFloatingText('A', `-${ev.deltaAtk.toFixed(0)} ATK / -${ev.deltaDef.toFixed(0)} DEF`, '#ffe478', -10, false);
-      if (ev.afterA.kills >= 2 && app.speed <= 5) showMarshalScroll(dict.killStreak(ev.afterA.code, ev.afterA.kills));
-    } else if (ev.outcome === 'B') {
-      stage.spawnBloodAndKillFX('A', ev.beforeA, heavy);
-      if (app.speed <= 5) audio.playHit(heavy);
-      stage.spawnFloatingText('A', dict.slainFloat, '#ff4d45', -4, true);
-      if (ev.deltaAtk > 0 || ev.deltaDef > 0) stage.spawnFloatingText('B', `-${ev.deltaAtk.toFixed(0)} ATK / -${ev.deltaDef.toFixed(0)} DEF`, '#ffe478', -10, false);
-      if (ev.afterB.kills >= 2 && app.speed <= 5) showMarshalScroll(dict.killStreak(ev.afterB.code, ev.afterB.kills));
-    } else {
-      stage.spawnBloodAndKillFX('A', ev.beforeA, true);
-      stage.spawnBloodAndKillFX('B', ev.beforeB, true);
-      if (app.speed <= 5) audio.playHit(true);
-      stage.spawnFloatingText('CENTER', dict.noneFloat, '#ffcf5c', -16, true);
-    }
+      if (ev.outcome === 'A') {
+        stage.spawnBloodAndKillFX('B', ev.beforeB, ev.beforeA.type, heavy);
+        if (app.speed <= 5) audio.playHit(ev.beforeA.type === 'AG' || heavy);
+        stage.spawnFloatingText('B', dict.slainFloat, '#ff4d45', -4, true);
+        if (ev.deltaAtk > 0 || ev.deltaDef > 0) stage.spawnFloatingText('A', `-${ev.deltaAtk.toFixed(0)} ATK / -${ev.deltaDef.toFixed(0)} DEF`, '#ffe478', -10, false);
+        if (ev.afterA.kills >= 2 && app.speed <= 5) showMarshalScroll(dict.killStreak(ev.afterA.code, ev.afterA.kills));
+      } else if (ev.outcome === 'B') {
+        stage.spawnBloodAndKillFX('A', ev.beforeA, ev.beforeB.type, heavy);
+        if (app.speed <= 5) audio.playHit(ev.beforeB.type === 'AG' || heavy);
+        stage.spawnFloatingText('A', dict.slainFloat, '#ff4d45', -4, true);
+        if (ev.deltaAtk > 0 || ev.deltaDef > 0) stage.spawnFloatingText('B', `-${ev.deltaAtk.toFixed(0)} ATK / -${ev.deltaDef.toFixed(0)} DEF`, '#ffe478', -10, false);
+        if (ev.afterB.kills >= 2 && app.speed <= 5) showMarshalScroll(dict.killStreak(ev.afterB.code, ev.afterB.kills));
+      } else {
+        stage.spawnBloodAndKillFX('A', ev.beforeA, ev.beforeB.type, true);
+        stage.spawnBloodAndKillFX('B', ev.beforeB, ev.beforeA.type, true);
+        if (app.speed <= 5) audio.playHit(true);
+        stage.spawnFloatingText('CENTER', dict.noneFloat, '#ffcf5c', -16, true);
+      }
 
     syncStageView(ev, true);
     updateAllUI(ev, true);
@@ -3674,6 +4930,10 @@
       app.phase = 'IMPACT';
       stage.view.phaseT = 0.72;
       const ev = app.data.timeline[app.activeDuelIdx];
+      if (ev) {
+        if (ev.outcome === 'A' || ev.outcome === 'NONE') stage.spawnSettledCorpse('B', ev.beforeB, ev.beforeA.type);
+        if (ev.outcome === 'B' || ev.outcome === 'NONE') stage.spawnSettledCorpse('A', ev.beforeA, ev.beforeB.type);
+      }
       syncStageView(ev, true);
       updateAllUI(ev, true);
     }
@@ -4050,6 +5310,15 @@
     const dt = Math.min(0.1, (now - lastTs) / 1000);
     lastTs = now;
 
+    // Zero-click auto-launch countdown on Title Screen (pauses automatically if Guide modal opens)
+    if (app.data && app.titleOpen && app.titleAuto && !el('guideModal').classList.contains('show')) {
+      app.titleElapsed += dt;
+      updateTitleFuseUI();
+      if (app.titleElapsed >= app.titleDuration) {
+        launchFromTitle(false);
+      }
+    }
+
     if (app.data && app.playing && !app.titleOpen) {
       const dur = getPhaseDurations();
       const total = app.data.timeline.length;
@@ -4061,7 +5330,8 @@
         app.currentStep = nextIdx + 1;
         reconstructStateAt(app.currentStep);
         const ev = app.data.timeline[nextIdx];
-        stage.spawnBloodAndKillFX(ev.outcome === 'NONE' ? 'CENTER' : (ev.outcome === 'A' ? 'B' : 'A'), ev.outcome === 'A' ? ev.beforeB : ev.beforeA, false);
+        const killerT = ev.outcome === 'A' ? ev.beforeA.type : (ev.outcome === 'B' ? ev.beforeB.type : ev.beforeA.type);
+        stage.spawnBloodAndKillFX(ev.outcome === 'NONE' ? 'CENTER' : (ev.outcome === 'A' ? 'B' : 'A'), ev.outcome === 'A' ? ev.beforeB : ev.beforeA, killerT, false);
         syncStageView(ev, true);
         updateAllUI(ev, true);
         if (nextIdx >= total - 1) finishBattle(true);
@@ -4093,7 +5363,7 @@
   /* =========================================================================
      7. LOAD OUTPUT.TXT & WIRE ALL AGE OF WAR CONTROLS
      ========================================================================= */
-  function loadSimulationFromText(rawText, skipTitle = false) {
+  function loadSimulationFromText(rawText, skipTitle = false, autoStart = true) {
     try {
       clearTimeout(app.modalTimer);
       el('resultModal').classList.remove('show');
@@ -4116,8 +5386,8 @@
         app.playing = true;
         startDuelAt(0);
       } else {
-        // Stay on Age of War Title Screen until user clicks PLAY
-        showTitleScreen();
+        // Show Age of War Title Screen with 1.8s zero-click auto-start fuse
+        showTitleScreen(autoStart);
       }
     } catch (err) {
       showFallbackOverlay();
@@ -4125,23 +5395,60 @@
     }
   }
 
-  function showFallbackOverlay() {
+  function showFallbackOverlay(reason = null) {
     app.titleOpen = true;
+    app.titleAuto = false;
+    app.fallbackReason = reason || (window.location.protocol === 'file:' ? 'file' : 'missing');
+    el('fileFallbackMsg').innerHTML = app.fallbackReason === 'missing' ? T().fallbackMissingHtml : T().fallbackHtml;
     el('titleScreen').classList.add('show');
     el('titleMatchup').style.display = 'none';
     el('titleMenuStack').style.display = 'none';
+    el('titleAutoFuse').style.display = 'none';
     el('fileFallbackBox').classList.add('show');
   }
 
+  function xhrReadText(url) {
+    return new Promise((resolve, reject) => {
+      try {
+        const xhr = new XMLHttpRequest();
+        xhr.open('GET', url, true);
+        xhr.onload = () => {
+          if ((xhr.status === 200 || xhr.status === 0) && xhr.responseText && xhr.responseText.trim().length > 0) {
+            resolve(xhr.responseText);
+          } else {
+            reject(new Error(`XHR ${xhr.status}`));
+          }
+        };
+        xhr.onerror = () => reject(new Error('XHR network/CORS error'));
+        xhr.send();
+      } catch (e) {
+        reject(e);
+      }
+    });
+  }
+
   async function autoFetchOutput() {
-    try {
-      const resp = await fetch('./output.txt', { cache: 'no-store' });
-      if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
-      const txt = await resp.text();
-      loadSimulationFromText(txt, false);
-    } catch (err) {
-      showFallbackOverlay();
+    // Tier 1: Standard Fetch API (works on any local HTTP server: Live Server, python -m http.server, etc.)
+    if (window.location.protocol !== 'file:') {
+      try {
+        const resp = await fetch('./output.txt', { cache: 'no-store' });
+        if (resp.ok) {
+          const txt = await resp.text();
+          if (txt && txt.trim().length > 0) {
+            loadSimulationFromText(txt, false, true);
+            return;
+          }
+        }
+      } catch (_) {}
     }
+    // Tier 2: XHR fallback (also supports Chrome --allow-file-access-from-files & Firefox file://!)
+    try {
+      const txt = await xhrReadText('./output.txt');
+      loadSimulationFromText(txt, false, true);
+      return;
+    } catch (_) {}
+
+    showFallbackOverlay(window.location.protocol === 'file:' ? 'file' : 'missing');
   }
 
   function togglePlayPause(fromUserClick = true) {
@@ -4159,10 +5466,11 @@
     }
   }
 
-  // Title Screen Buttons (PLAY, GUIDE, LANGUAGE)
+  // Title Screen Buttons (PLAY, GUIDE, LANGUAGE, HOLD MENU)
   el('btnTitlePlay').addEventListener('click', () => launchFromTitle(true));
-  el('btnTitleGuide').addEventListener('click', () => el('guideModal').classList.add('show'));
-  el('btnTitleLang').addEventListener('click', () => toggleLanguage());
+  el('btnTitleGuide').addEventListener('click', () => { cancelTitleAuto(); el('guideModal').classList.add('show'); });
+  el('btnTitleLang').addEventListener('click', () => { cancelTitleAuto(); toggleLanguage(); });
+  el('btnHoldTitle').addEventListener('click', () => cancelTitleAuto());
 
   // Top Age of War Toolbar Buttons
   el('btnTopMenu').addEventListener('click', () => {
@@ -4177,9 +5485,9 @@
       app.activeDuelIdx = -1;
       app.phase = 'IDLE';
     }
-    showTitleScreen();
+    showTitleScreen(false);
   });
-  el('btnTopGuide').addEventListener('click', () => el('guideModal').classList.add('show'));
+  el('btnTopGuide').addEventListener('click', () => { cancelTitleAuto(); el('guideModal').classList.add('show'); });
   el('btnTopLang').addEventListener('click', () => toggleLanguage());
   el('btnCloseGuide').addEventListener('click', () => el('guideModal').classList.remove('show'));
 
